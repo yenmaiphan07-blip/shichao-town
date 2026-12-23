@@ -1,0 +1,76 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>拾潮镇 · 第七级台阶</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#143849,#020c16 80%);color:#fff1cf;font:16px/1.8 "Songti SC","Noto Serif CJK SC",serif}main{width:min(100%,62vh);height:100vh;height:100dvh;min-height:550px;margin:auto;position:relative;overflow:hidden;background:#031823;box-shadow:0 0 100px #0008}
+#art,canvas,#spots{position:absolute;width:100%;inset:0;height:100%}#art{background:url(##ATLAS##) no-repeat;background-size:300% 100%;transition:opacity .3s}#art.harbor{background:url(##COVER##) center top/100% auto no-repeat}
+canvas{touch-action:none}#spots{pointer-events:none}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;background:#051925cc;border:1px solid #e7ce924f;min-height:40px;padding:6px 15px;letter-spacing:2px;border-radius:4px}button:active{background:#765934}button:focus-visible{outline:2px solid gold}nav{position:absolute;top:3%;right:5%;display:flex;gap:7px;font-size:13px}nav button{padding:4px 10px;border-radius:24px}#place{position:absolute;top:3%;left:5%;letter-spacing:4px;text-shadow:0 2px 6px black;background:#061a27ac;padding:5px 11px}#place:empty{display:none}
+#spots button{pointer-events:auto;position:absolute;transform:translate(-50%,-50%);border-radius:100%;width:44px;height:44px;padding:0;box-shadow:0 0 0 5px #ffedb522,0 0 25px #ffc252;animation:pulse 2.8s infinite;border-color:#ffe8ad;background:#102a38cc;font-size:20px;letter-spacing:0}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #ffedb508,0 0 32px #ffc252}}
+footer{position:absolute;bottom:0;width:100%;text-align:center;background:linear-gradient(transparent,#041725ed 24%,#041520 85%);padding:60px 5% max(16px,env(safe-area-inset-bottom));pointer-events:none}footer input,footer button{pointer-events:auto}small{font-size:11px;color:#efcb85;letter-spacing:3px}#words{margin:9px 0 14px;font-size:clamp(14px,1.95vh,18px);letter-spacing:1px;white-space:pre-line}#actions{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}#actions button{font-size:14px;flex:auto}#actions button:first-child,.gold{color:#142533;background:#f3d8a2}#gauge{display:flex;align-items:center;gap:12px;font-size:12px;color:#e6d7bb;letter-spacing:2px}input{flex:1;min-width:0;accent-color:#ffda8b;height:35px}#veil{position:absolute;inset:0;background:#020e1dbb;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(5px);z-index:5}article{width:89%;max-height:89%;overflow:auto;background:linear-gradient(135deg,#123744,#061925);border:1px solid #c2a76c;padding:26px 7%;box-shadow:0 10px 70px #0007}h2{font-weight:400;letter-spacing:4px;margin:7px 0 18px;font-size:23px}p{white-space:pre-line;line-height:2;font-size:15px}article button{width:100%;margin:5px 0;font-size:14px}textarea{width:100%;background:#02151c;border:1px solid #a88e63;padding:12px;resize:none} [hidden]{display:none!important}
+</style><main><div id=art></div><canvas></canvas><div id=spots></div><div id=place></div><nav><button id=sound>♫ 听潮</button><button id=book>手记</button></nav><footer><small id=label></small><div id=words></div><div id=gauge><span>退潮</span><input aria-label=潮位 type=range min=0 max=100><span>满潮</span></div><div id=actions></div></footer><div id=veil hidden><article role=dialog aria-modal=true></article></div></main>
+<script>
+const $=x=>document.querySelector(x),art=$('#art'),bar=$('input'),panel=$('article'),veil=$('#veil'),can=$('canvas'),g=can.getContext('2d'),K='shichao7.v1'
+const fresh=()=>({q:12,read:[],key:false,lamp:false,mail:false,door:false,end:[],note:'',scene:0,finish:-1})
+let s=fresh(),local=true,A,on=false,idx=0,seq='',drag=false
+try{s=JSON.parse(parent.shelf.getItem(K))||s}catch{local=false}
+function save(){try{parent.shelf.setItem(K,JSON.stringify(s))}catch{local=false}}
+function note(f,d=2,v=.03){if(!on)return;let a=A.createOscillator(),b=A.createGain(),n=A.currentTime;a.frequency.value=f;b.gain.setValueAtTime(.0001,n);b.gain.exponentialRampToValueAtTime(v,n+.05);b.gain.exponentialRampToValueAtTime(.0001,n+d);a.connect(b);b.connect(A.destination);a.start();a.stop(n+d)}
+$('#sound').onclick=()=>{try{A??=new(window.AudioContext||window.webkitAudioContext)();A.resume();on=!on;$('#sound').textContent=on?'♫ 静音':'♫ 听潮';note(330)}catch{$('#sound').textContent='无音频'}}
+setInterval(()=>{if(!on||document.hidden)return;let f=[0,196,165,220][s.scene]||147;let k=[1,2,3,2.5,0,2,1.5,0,1.125,2.25,3,3.375,0,2.5,2,0][idx++%16];if(k)note(f*k,3.9,.026);if(idx%4==1)note(f/2,5,.04)},930)
+function button(el,name,fn){let b=document.createElement('button');b.textContent=name;b.onclick=()=>{note(440,.8,.018);fn()};el.append(b);return b}
+function closePop(){veil.hidden=true}
+function pop(k,h,p,opts=[['收好',closePop]]){veil.hidden=false;panel.replaceChildren();for(let [tag,v] of [['small',k],['h2',h],['p',p]]){let e=document.createElement(tag);e.textContent=v;panel.append(e)}opts.forEach(([n,f],i)=>{let b=button(panel,n,f);if(!i)b.className='gold'});panel.scrollTop=0}
+function spot(x,y,a,n,f){let b=button($('#spots'),a,f);b.style.left=x+'%';b.style.top=y+'%';b.setAttribute('aria-label',n)}
+function go(i){s.scene=i;seq='';closePop();render();art.animate([{opacity:.2},{opacity:1}],{duration:600})}
+const letters=[
+['旧门牌','妈妈，今天海退得很远。我看见了我们搬家以前的门牌。\n\n邮差说，鱼没有门牌，信会寄丢。我就把地址写在这里。\n\n盐花巷七号。上七级台阶，最后一级有点松。踩上去，厨房里就知道我回来了。\n\n—— 九岁的我'],
+['值班簿，第 4381 天','今晚，海底又有人在替我开灯。\n\n她借走了灯塔的光，说家里门铃坏了。她家孩子放学，两只手都抱着书，就用鞋尖敲门。\n\n轻轻两下，隔一会儿，再重重一下。\n\n我在回信灯的铜板上刻下了这个暗号。'],
+['水渍','如果你找到这封信，请把月亮放低。我个子小，够不到岸。\n\n黑的那个天天来找我。它以为自己藏得很好，可它的胡须一碰到水，我这边就下雨。\n\n钥匙我一直戴着。红绳换过三回。\n\n—— 一枚沾了墨的爪印']
+]
+function read(i){if(!s.read.includes(i))s.read.push(i);render();pop(['低潮','半潮','满潮'][i]+'  ／  未寄出的信',...letters[i])}
+function key(){s.key=true;render();pop('失物 〇一','两只湿脚印','白猫打了个喷嚏。黑猫也打了一个。它们互相闻了很久，终于认出了对方。\n\n一把小小的铜钥匙落在你脚边。正面刻着你的小名，背面是一行浅得快磨没的字。\n\n「天黑以前，记得回灯。」',[['去灯塔',()=>go(1)]])}
+function tap(k){seq+=k;note(k==='短'?660:330,k==='短'?.32:1.5,.09);if(seq==='短短长'){s.lamp=true;render();pop('灯塔  ／  回电','海面敲了三下','远处，一扇窗先亮了两次，又长长地亮了一回。\n\n你把眼睛凑近透镜。放大了几百倍的窗玻璃上，有人用手指在雾气里写字。\n\n「邮局有你一封挂号信。带上钥匙。」',[['潜入邮局',()=>go(2)]])}else if(seq.length===3){seq='';pop('回信灯','没有应答','铜板上刻着两颗小圆点和一道长划。\n\n短，短，长。',[['再试一次',()=>go(1)]])}else render()}
+const registered='收件人是九岁的你。寄出日期却在你二十一岁那年。\n\n「孩子，拆房子那天，我问工人能不能把最后一级台阶留给我。他笑了。他说阿姨，这一级是坏的。\n\n我没好意思说，这十二年，我每天都在等它响。\n\n新家在河的另一边。门铃很好用。你来的时候，还是敲三下吧。\n\n妈」'
+function mail(){s.mail=true;render();pop('挂号信  ／  迟到十二年','寄往九岁',registered,[['沿着猫的脚印回家',()=>go(3)],['再逛逛邮局',closePop]])}
+function openDoor(){s.door=true;render();pop('盐花巷七号','门开了','门后只剩下一级石阶。海水漫过鞋尖，它在你脚下轻轻响了一声。\n\n紧接着，厨房里传来一把椅子急急往后挪的声音。\n\n你想起来了。小时候，你常常故意把这一级踩得特别响。因为你也喜欢听她来开门。',[['走进去',closePop]])}
+const endings=[
+['第七级台阶','你踩了两下，又重重地踩了一下。\n\n里面的人说，怎么才回来，面都坨了。\n\n你低头，看见一双九岁时才穿得下的雨靴。你在那顿饭里待了很久。出来的时候，面汤还烫，手里的钥匙已经凉了。\n\n第二天，拆迁队在空地上捡到两只碗。'],
+['河对岸','你把石阶装进了外套口袋。它忽然变得和一颗方糖一样小。\n\n过了河，你按响新家的门铃。门里迟迟没有动静。\n\n你想了想，抬脚轻轻敲了两下，又重重一下。\n\n这回你听见了。椅子急急往后挪，碰翻了什么。有人一路小跑过来。'],
+['第八级台阶','你把回信塞进门缝。\n\n第二天，盐花巷七号多了一级台阶。当地的小孩发现，只要两个人在不同的地方，同时踩上第八级，就能听见对方那边的声音。\n\n第一次试验，镇上有十七户人家听见了彼此的晚饭。\n\n后来，大家管它叫电话。']
+]
+function finish(i){s.finish=i;if(!s.end.includes(i))s.end.push(i);save();render();pop('终章  ／  '+s.end.length+' · 3',endings[i][0],endings[i][1]+(i===2?'\n\n你的回信\n「'+s.note+'」':''),[['回到门前，重选一次',()=>{s.finish=-1;go(3)}],['回码头看海',()=>go(0)]])}
+function write(){pop('海底邮局  ／  私人信件','给那年开门的人','写一句当年没来得及说的话。信只留在这台设备上。',[['寄出回信',()=>{s.note=area.value.trim()||'妈，今天我来洗碗。';finish(2)}],['暂时不寄',closePop]]);let area=document.createElement('textarea');area.rows=3;area.maxLength=120;area.placeholder='妈，今天我来洗碗。';area.value=s.note;panel.insertBefore(area,panel.querySelector('button'))}
+$('#book').onclick=journal
+function journal(){let list=[['继续散步',closePop],...s.read.map(i=>[letters[i][0],()=>read(i)])];if(s.mail)list.push(['挂号信',()=>pop('挂号信','寄往九岁',registered)]);for(let i of s.end)list.push(['重读 · '+endings[i][0],()=>pop('终章',...endings[i].slice(0,1),endings[i][1]+(i===2?'\n'+s.note:''))]);list.push(['从第一夜重新开始',()=>pop('重新开始','清空本次旅程？','所有信件、回信与结局记录都会清除。',[['保留记录',journal],['清空并重来',()=>{s=fresh();go(0)}]])]);pop('拾潮镇  ／  旅人手记','第七级台阶','来信 '+s.read.length+' / 3　结局 '+s.end.length+' / 3'+(s.key?'　铜钥匙 × 1':'')+'\n'+(local?'进度自动保存在当前浏览器。':'当前环境只保留本次游玩进度。'),list)}
+function render(){
+save();let j=s.scene,q=s.q,i=q<33?0:q<67?1:2,acts=[],txt='',tag='',spots=$('#spots')
+spots.replaceChildren();$('#actions').replaceChildren();bar.value=q;$('#gauge').hidden=j!==0||s.key;art.className=j?'':'harbor';art.style.backgroundPosition=j?((j-1)*50)+'% 0':'center top';$('#place').textContent=['','回信灯塔','海底邮局','盐花巷七号'][j]
+if(j===0){
+tag=['低潮','半潮','满潮'][i]+'  ·  '+q+'   ／   来信 '+s.read.length+' / 3'
+if(s.key){tag='归航  ／  '+s.end.length+' 个结局';txt='码头上有两只猫。水里一只也没有。';acts=[['灯塔',()=>go(1)]];if(s.lamp)acts.push(['邮局',()=>go(2)]);if(s.mail)acts.push(['旧家',()=>go(3)])}
+else if(s.read.length===3){txt=q>10?'白猫叼着钥匙，离岸还差一点。\n把潮位降到 10 以下。':'红绳上系着一把铜钥匙。\n点亮钥匙，接白猫上岸。';if(q<=10)spot(33,56,'✦','取钥匙',key)}
+else if(!s.read.includes(i)){txt=s.read.length?'潮水换了方向。又有一封信。':'黑猫每天都来这里等自己的倒影。\n点开海上的信，再拖动潮汐。';spot([60,42,76][i],[54,43,32][i],'✉','读信',()=>read(i))}
+else{let n=[0,1,2].find(k=>!s.read.includes(k));txt='这一带的信已经收好了。\n试试把潮位调到 '+[15,50,88][n]+'。'}
+}else if(j===1){tag='第二章  ／  十二年的回声';spot(26,24,'·','查看齿轮',()=>pop('修理单','缺齿的钟','每十二年，黄铜齿轮会空转一格。\n\n上一次停钟时，修理员从齿缝里拣出一颗乳牙。下面压着一块钱。'));if(!s.lamp){txt='用灯光敲门。铜板上刻着  · · ━\n'+(seq||'等待回信');acts=[['短闪',()=>tap('短')],['长闪',()=>tap('长')],['复位',()=>go(1)]]}else{txt='海底的窗户亮了。';acts=[['潜入邮局',()=>go(2)]]}acts.push(['码头',()=>go(0)])}
+else if(j===2){tag='第三章  ／  逆流投递';txt='抬头是鲸，低头是海。\n柜台上有一封写给你的挂号信。';spot(53,16,'✧','听鲸',()=>{note(82,6,.1);pop('邮局规章  ／  第四条','请勿催促邮差','鲸每年只游一个来回。它的肚子里装着许多没有写地址的信。\n\n它要沿着海岸，一家一家地念给人听。念到谁哭了，信就归谁。')});spot(52,61,'✉','挂号信',mail);spot(84,44,'·','死信柜',()=>pop('无人认领  ／  一张明信片','致未来的我','你长大以后，有没有钱把面包店里的奶油全买下来？\n\n背面有一行新写的字。\n\n「有。但那家店已经关了。」'));if(s.mail)acts.push(['回旧家',()=>go(3)]);acts.push(['上浮到灯塔',()=>go(1)])}
+else{tag='第四章  ／  家门以内';if(!s.door){txt='钥匙在掌心转了半圈。\n点一下锁孔。';spot(57,41,'✦','开门',openDoor);acts=[['回邮局',()=>go(2)]]}else{txt='隔着十二年的海水，\n你听见她问，回来啦？';acts=[['踩响旧台阶',()=>finish(0)],['去河对岸',()=>finish(1)],['给她回信',write],['码头',()=>go(0)]]}}
+if(j===0&&!s.key&&parent.shelf.memory().marks[0])acts.push(['用第一夜的钥匙',()=>{s.read=[0,1,2];key()}]);$('#label').textContent=tag;$('#words').textContent=txt;acts.forEach(a=>button($('#actions'),...a))}
+function set(v){s.q=Math.max(0,Math.min(100,Math.round(v)));render()}
+bar.oninput=()=>set(+bar.value)
+can.onpointerdown=e=>{if(!s.scene&&!s.key){drag=[e.clientY,s.q];can.setPointerCapture(e.pointerId)}}
+can.onpointermove=e=>{if(drag)set(drag[1]+(drag[0]-e.clientY)*240/can.clientHeight)}
+can.onpointerup=can.onpointercancel=()=>drag=false
+let last=0
+function paint(m){requestAnimationFrame(paint);if(held||m-last<33)return;last=m;let w=can.clientWidth,h=can.clientHeight,t=m*.001,j=s.scene
+if(can.width!==w*2||can.height!==h*2){can.width=w*2;can.height=h*2}
+g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,w,h)
+if(!j){let y=h*(.55-.31*s.q/100),grad=g.createLinearGradient(0,y,0,h);grad.addColorStop(0,'#30bac747');grad.addColorStop(.24,'#00284255');grad.addColorStop(1,'#02131f');g.fillStyle=grad;g.fillRect(0,y,w,h-y);for(let k=0;k<120;k++){g.fillStyle=k%4?'#adfaff42':'#ffe6a570';g.fillRect(w*((k*.618)%1)+7*Math.sin(t+k),y+Math.pow(k/120,2)*h*.26+2*Math.cos(t*2+k),5+12*(1+Math.sin(k+t)),.8)}
+if(s.key){g.fillStyle='#063047cf';g.fillRect(0,w*.515,w,h);for(let k=0;k<100;k++){g.fillStyle='#fbe7b75c';g.fillRect(w*((k*.618)%1)+5*Math.cos(t+k),w*.52+k*2,3+8*Math.sin(t+k),1)}
+for(let i=0;i<2;i++){g.save();g.translate(w*(.43+i*.115),h*.59);g.scale(w/410,w/410);g.fillStyle=i?'#fff0d1':'#030f1a';g.beginPath();g.ellipse(0,-15,15,24,0,0,7);g.fill();g.beginPath();g.arc(0,-42,14,0,7);g.fill();g.beginPath();g.moveTo(-14,-42);g.lineTo(-13,-63);g.lineTo(0,-50);g.lineTo(13,-63);g.lineTo(14,-42);g.fill();g.strokeStyle=g.fillStyle;g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(0,3);g.bezierCurveTo(0,16,55*(i?1:-1),17,48*(i?1:-1),Math.sin(t)*5);g.stroke();g.restore()}}}
+if(j===1){let b=g.createRadialGradient(w*.54,h*.42,0,w*.54,h*.42,w*.5);b.addColorStop(0,'rgba(255,235,160,'+(.36+.33*Math.sin(2*t))+')');b.addColorStop(1,'transparent');g.fillStyle=b;g.fillRect(0,0,w,h)}
+for(let i=0;i<86;i++){let x=(i*.618%1)*w+6*Math.sin(t+i),y=((i*27.93+t*(j===3?72:-3))%100+100)%100*h/100;g.fillStyle='rgba(255,240,188,'+(.38+.32*Math.sin(t*1.4+i))+')';g.fillRect(x,y,j===3?.7:1.7,j===3?12:1.7)}
+}
+let held=false
+window.holdStory=flag=>{held=flag;if(A&&on)(flag||document.hidden?A.suspend():A.resume()).catch(()=>{})}
+document.addEventListener('visibilitychange',()=>window.holdStory(held))
+window.beforeLeave=()=>{save();A?.close()};render();requestAnimationFrame(paint)
+</script></html>

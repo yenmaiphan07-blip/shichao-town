@@ -1,0 +1,11 @@
+node_modules/
+__pycache__/
+.DS_Store
+.env
+*.log
+/build.html
+/*.wav
+/*.jpg
+/*.png
+/*.mp4
+/拾潮镇*.json

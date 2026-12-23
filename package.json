@@ -1,0 +1,10 @@
+{
+  "name": "shichao-town",
+  "version": "1.5.0",
+  "private": true,
+  "scripts": {
+    "test": "node verify.cjs index.html",
+    "preview": "node preview.cjs index.html radio.mp4"
+  },
+  "devDependencies": {"@napi-rs/canvas": "0.1.100"}
+}

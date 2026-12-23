@@ -1,0 +1,327 @@
+<!doctype html><html lang=zh-CN><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>拾潮镇</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--gold:#f1d08f;--line:#ebdba05c;--white:#fff2cc;--muted:#acd1d1;--bg:#051b26;color-scheme:dark}
+body{background:radial-gradient(ellipse at 50% 25%,#154453,#031321 78%);margin:0;color:var(--white);font:16px/1.78 'Songti SC','STSong','Noto Serif CJK SC',serif;overscroll-behavior:none}
+[hidden]{display:none!important}
+main{margin:auto;position:relative;isolation:isolate;width:min(100%,75vh,620px);height:100vh;height:100dvh;min-height:525px;display:flex;flex-direction:column;background:#041923;box-shadow:0 0 85px #03111d95;overflow:hidden}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden}
+#world{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+button,input,textarea{font:inherit;touch-action:manipulation}
+button{min-height:43px;border:1px solid var(--line);background:#0b2939ee;padding:8px 13px;color:inherit;font-size:14px;letter-spacing:1px;line-height:1.35;cursor:pointer;border-radius:6px}button:hover{border-color:var(--gold)}button:active{filter:brightness(1.25)}button:disabled{opacity:.5}
+button.gold{background:linear-gradient(135deg,#ffe7ad,#e5b466);color:#07222e;font-weight:bold}
+header{position:absolute;top:0;left:0;width:100%;padding:14px 16px 36px;background:linear-gradient(#031525bb,transparent);pointer-events:none;display:flex;justify-content:space-between;align-items:flex-start}
+header nav{pointer-events:auto;display:flex;gap:6px}header button{font-size:13px;border-radius:26px;min-width:40px;padding:7px 11px;background:#011824b5}
+#where{letter-spacing:2px;font-size:19px;line-height:1.52;text-shadow:0 1px 7px #02121a}
+small,#where span{display:block;color:var(--muted);font:12px/1.68 system-ui,sans-serif;letter-spacing:1px}
+#where span,#over{color:var(--gold);font-size:11px;letter-spacing:2px}
+#toast{position:absolute;bottom:4%;width:max-content;max-width:94%;padding:5px 14px;left:50%;transform:translateX(-50%);text-align:center;font-size:14px;background:#021c2ce6;pointer-events:none;border:1px solid var(--line);border-radius:16px;transition:opacity .24s;opacity:0}
+footer{width:100%;text-align:center;flex:none;padding:13px 17px max(17px,env(safe-area-inset-bottom));color:#f8ebd1;background:linear-gradient(#0c2b37,#061b29);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+#story{line-height:1.75;font-size:15px;white-space:pre-line}#sub{letter-spacing:.45px}
+.row,#acts,#opts{display:flex;align-items:center;gap:7px;flex-wrap:wrap;width:100%;justify-content:center}
+.row button,#acts button,#opts button{flex:auto}
+input[type=range]{margin:0;min-width:60px;flex:1;height:34px;accent-color:var(--gold);cursor:pointer}
+.slider{display:flex;align-items:center;gap:13px;justify-content:space-between;font-size:12px;letter-spacing:1px;color:#d6e8dc}
+#veil{background:#020d1ac9;position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;z-index:6;backdrop-filter:blur(5px)}
+article{position:relative;border:1px solid #edce8f94;background:linear-gradient(150deg,#123a45,#061828);border-radius:6px;box-shadow:inset 0 0 0 4px #061625,inset 0 0 0 5px #e2be783f,0 15px 56px #0009;width:min(100%,495px);max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding:26px clamp(21px,4vw,32px) 25px}
+h2{font-size:24px;letter-spacing:2px;font-weight:400;line-height:1.5;margin:8px 0 12px}#prose{font-size:15px;line-height:1.94;color:#f6ebd3;margin:3px 0 14px;white-space:pre-line;overflow-wrap:anywhere}
+#close{font:26px Georgia;border:0;position:absolute;right:9px;top:9px;background:transparent;padding:6px 9px;color:var(--muted)}
+#extra canvas,#extra img{display:block;max-width:100%;height:auto;border-radius:4px;margin:0 auto 12px;touch-action:none}
+#extra button{display:block;width:100%;margin-bottom:7px;text-align:left}#extra small{margin:8px 0 12px;white-space:pre-line}
+#extra textarea,#extra input{border:1px solid var(--line);background:#051a25;width:100%;padding:9px 12px;border-radius:6px;margin:6px auto 14px;font-size:16px;color:inherit}
+@media(max-height:560px){body{overflow:auto}main{width:min(100%,490px)}footer{gap:5px;padding:9px 12px}#story{font-size:14px}.row button,#acts button{padding:5px 10px;min-height:38px}header{padding:7px 10px 24px}article{padding:14px 21px}#extra canvas{max-height:48vh;object-fit:contain}}
+@media(max-width:355px){header button{min-width:36px;padding:6px 8px}#where{font-size:16px}#story{font-size:14px}footer{padding:10px}#acts button{padding:8px 10px}}
+main{width:min(100%,84vh,690px)}
+@media (orientation:landscape) and (min-width:550px) and (max-height:510px){
+ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(235px,38%,345px);min-height:265px;width:min(100%,970px)}
+ #stage{height:100%;min-width:0}footer{justify-content:safe center;align-self:stretch;overflow-y:auto;padding:10px 12px;border-left:1px solid var(--line);border-top:0}
+ header{padding:6px 8px 8px}#where{font-size:15px}#where span{font-size:10px}header button{padding:4px 8px;font-size:12px}
+ #story{font-size:14px;line-height:1.56}#acts button{min-height:39px;padding:4px 7px;font-size:13px}
+}
+</style></head>
+<body><main><div id="stage"><canvas id="world" aria-label="拾潮镇"></canvas><header><div id="where"></div><nav><button id="sound" aria-label="开关声音">♫</button><button id="book">手记</button></nav></header><div id="toast" role="status"></div></div>
+<footer><div id="story"></div><div id="controls" hidden></div><div id="acts"></div><small id="sub"></small></footer></main>
+<div id="veil" hidden><article role="dialog" aria-modal="true" aria-labelledby="title"><button id="close" aria-label="合上">×</button><small id="over"></small><h2 id="title"></h2><div id="prose"></div><div id="extra"></div><div id="opts"></div></article></div>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),{sin,cos,PI,abs,min,max,round,floor,ceil,sqrt,hypot,atan2}=Math,tau=2*PI
+const clamp=(v,a=0,b=1)=>max(a,min(b,v)),mix=(a,b,t)=>a+(b-a)*t,fract=v=>v-floor(v),rnd=x=>fract(sin(x*234.24+43.7)*3642.82)
+const library=parent.shelf,mem=library.memory(),can=$('world'),g=can.getContext('2d'),veil=$('veil'),extra=$('extra'),ctrl=$('controls')
+let painted=false,W=400,H=520,D=1,t=0,anim=0,glints=[],timer=0,audio=null,playing=false,soundTick=0,nextTone=0,popupID=0,miniDraw=null,lastPaint=0
+function el(p,tag,value,cls){let o=document.createElement(tag);if(cls)o.className=cls;if(value!==undefined)o.textContent=value;p.append(o);return o}
+function btn(p,n,f,c){let o=el(p,'button',n,c);o.onclick=f;return o}
+function opts(p,arr){p.replaceChildren();for(let [n,f,c] of arr)btn(p,n,f,c??(p.children.length?'':'gold'))}
+function ui(s,h,a=[]){$('story').textContent=s;$('sub').textContent=h;$('sub').hidden=!h;opts($('acts'),a);$('acts').hidden=!a.length}
+function head(v,n){$('where').replaceChildren();el($('where'),'span',v);el($('where'),'div',n)}
+function done(){veil.hidden=true;popupID++;miniDraw=null;if(extra.querySelector('iframe'))extra.replaceChildren()}
+function pop(k,h,s,a=[['收好',done]]){
+ popupID++;miniDraw=null;veil.hidden=false;$('over').textContent=k;$('title').textContent=h;$('prose').textContent=s;extra.replaceChildren();opts($('opts'),a);veil.querySelector('article').scrollTop=0
+}
+function toast(x,d=2.5){$('toast').textContent=x;$('toast').style.opacity=1;timer=t+d}
+function add(a,x){if(!a.includes(x))a.push(x)}
+function save(){library.setItem(K,JSON.stringify(s))}
+function get(k){return JSON.parse(library.getItem(k)||'null')}
+function tone(f,d=1.6,v=.065,e=f,delay=0){
+ if(!audio||!playing||document.hidden)return
+ let a=audio.createOscillator(),b=audio.createGain(),n=audio.currentTime+delay
+ a.frequency.setValueAtTime(f,n);a.frequency.exponentialRampToValueAtTime(e,n+d);b.gain.setValueAtTime(.0001,n)
+ b.gain.exponentialRampToValueAtTime(v,n+.025);b.gain.exponentialRampToValueAtTime(.0001,n+d)
+ a.connect(b);b.connect(audio.destination);a.start(n);a.stop(n+d+.02)
+}
+function bell(i,dt=0){let f=[294,330,370,440,494,588,660,740][i%8];tone(f,1.9,.077,f,dt);tone(f*2.002,.8,.022,f*2,dt)}
+function chord(){[0,2,3,5].forEach((k,i)=>bell(k,.144*i))}
+function music(){
+ try{audio??=new(window.AudioContext||window.webkitAudioContext)();playing=!playing;if(playing){audio.resume();nextTone=0;bell(2)}else audio.suspend();$('sound').textContent=playing?'♫ 开':'♫'}
+ catch{$('sound').textContent='静音'}}
+function soundtrack(){
+ if(!playing||t<nextTone)return
+ let k=melody[soundTick%melody.length],n=soundTick++
+ nextTone=t+tempo
+ if(k>=0){let f=[146.8,164.8,185,220,247,294,330,370][k];tone(f,2.9,.037,f);if(n%2===0)tone(f*2,2,.017,f*2)}
+ if(n%4===0)tone([73.4,55,62,73.4][floor(n/4)%4],4,.06)
+}
+function pointer(e,canvas=can){let b=canvas.getBoundingClientRect();return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]}
+function frame(ms){
+ anim=requestAnimationFrame(frame);if(storyHeld||document.hidden||ms-lastPaint<28)return
+ let dt=lastPaint?min(.08,(ms-lastPaint)*.001):.016;lastPaint=ms;t+=dt;soundtrack()
+ if(timer>0&&timer<=t){$('toast').style.opacity=0;timer=0}
+ if(painted&&!veil.hidden){if(miniDraw)miniDraw(dt);return}
+ W=can.clientWidth;H=can.clientHeight;if(!W||!H)return
+ D=min(2,window.devicePixelRatio||1)
+ if(can.width!==round(W*D)||can.height!==round(H*D)){can.width=round(W*D);can.height=round(H*D)}
+ g.setTransform(D,0,0,D,0,0);g.lineCap='round';g.lineJoin='round';draw(dt);painted=true
+}
+function start(){save();$('sound').onclick=music;$('book').onclick=journal;$('close').onclick=done;anim=requestAnimationFrame(frame)}
+window.beforeLeave=()=>{save();cancelAnimationFrame(anim);audio?.close()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')done()})
+let storyHeld=false
+function syncStory(){
+ lastPaint=0
+ if(audio&&playing){
+ let action=(document.hidden||storyHeld)?'suspend':'resume'
+ if(audio.state!=='closed')audio[action]().catch(()=>{})
+ }
+}
+window.holdStory=value=>{storyHeld=value;syncStory()}
+document.addEventListener('visibilitychange',syncStory)
+
+const gold='#ffdc8a',pale='#fff0c2',dark='#061a27',aqua='#88e7de'
+function rect(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function disk(g,x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,tau);g.fill()}
+function oval(g,x,y,w,h,c,a=0){g.beginPath();g.ellipse(x,y,w,h,a,0,tau);g.fillStyle=c;g.fill()}
+function stroke(g,x,y,X,Y,c,w=1){g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.strokeStyle=c;g.lineWidth=w;g.stroke()}
+function ring(g,x,y,r,c,w=1,start=0,end=tau){g.beginPath();g.arc(x,y,r,start,end);g.strokeStyle=c;g.lineWidth=w;g.stroke()}
+function path(g,points,c){g.beginPath();g.moveTo(...points[0]);for(let p of points.slice(1)){if(p.length===2)g.lineTo(...p);else if(p.length===4)g.quadraticCurveTo(...p);else g.bezierCurveTo(...p)}g.closePath();g.fillStyle=c;g.fill()}
+function text(g,x,y,v,sz=13,c=pale,align='center'){g.fillStyle=c;g.font=sz+'px "Songti SC","Noto Serif CJK SC",serif';g.textAlign=align;g.textBaseline='middle';g.fillText(v,x,y)}
+function grad(g,y,h,a,b){let v=g.createLinearGradient(0,y,0,h);v.addColorStop(0,a);v.addColorStop(1,b);return v}
+function lit(g,x,y,r,c){let v=g.createRadialGradient(x,y,0,x,y,r);v.addColorStop(0,c);v.addColorStop(1,'rgba(0,0,0,0)');rect(g,x-r,y-r,r*2,r*2,v)}
+function star(g,x,y,s,c){path(g,[[x-s,y],[x-s*.14,y-s*.16],[x,y-s*1.5],[x+s*.14,y-s*.16],[x+s,y],[x+s*.17,y+s*.12],[x,y+s*1.5],[x-s*.17,y+s*.12]],c)}
+function spark(x,y,n=14,c=gold){for(let i=0;i<n;i++)glints.push({x,y,dx:(Math.random()-.5)*150,dy:-Math.random()*190,l:1,c})}
+function stars(g,w,h,n=72,z=t){for(let i=0;i<n;i++){let r=.72+sin(z*1.8+i)*.46;if(i%10===0)star(g,w*rnd(i),h*rnd(i+110),2*r,pale);else disk(g,w*rnd(i),h*rnd(i+110),r,'#ffffdfaa')}}
+function fish(g,x,y,s,z,c=gold){g.save();g.translate(x,y);g.scale(s,s);g.rotate(.13*sin(3*z));let h=6+2*sin(z*9)
+ path(g,[[-8,0],[-17,-h],[-14,0],[-17,h]],c);path(g,[[-11,0],[0,-12,13,0],[0,11,-11,0]],c);disk(g,6,-1,1.3,dark);stroke(g,-4,-2,-4,2,'#a65937',1.4);g.restore()}
+function boat(g,x,y,s,c='#f6e9c1'){g.save();g.translate(x,y);g.rotate(.09*sin(2*t+x));g.scale(s,s);path(g,[[-23,-9],[-6,-5],[0,-18],[9,-5],[23,-9],[13,2],[-12,2]],c);path(g,[[-21,-8],[9,-2],[-11,1]],'#bf7e53');path(g,[[0,-18],[-2,-5],[9,-5]],'#e1ba81');g.restore()}
+function whale(g,x,y,k,z){
+ g.save();g.translate(x,y);g.scale(k,k);g.rotate(.08*sin(z))
+ let h=12*sin(z*2),c=grad(g,-50,24,'#d2fffaed','#266586ee')
+ g.beginPath();g.moveTo(-95,2);g.bezierCurveTo(-105,-44,-19,-48,74,h-8);g.quadraticCurveTo(99,h-1,121,h-25);g.quadraticCurveTo(123,h-9,108,h);g.quadraticCurveTo(122,h+5,126,h+23);g.quadraticCurveTo(95,h+5,74,h+5);g.bezierCurveTo(22,10,-36,57,-91,12);g.closePath();g.fillStyle=c;g.fill();g.lineWidth=1;g.strokeStyle=pale;g.stroke()
+ for(let i=0;i<7;i++){g.beginPath();g.moveTo(-91,6+i);g.quadraticCurveTo(-52,7+i*5,-12,11+i);g.lineWidth=.8;g.strokeStyle='#d7edda9e';g.stroke()}
+ path(g,[[-44,6],[-15,10,17,49+sin(z*2)*8],[0,45,-26,35,-44,6]],'#75b6bf')
+ disk(g,-65,-1,3,dark);disk(g,-66,-2,1,pale);for(let i=0;i<18;i++)star(g,-69+i*6,-13+6*sin(i*2.8),rnd(i)*2.3,pale);g.restore()
+}
+function cat(g,x,y,scale,face,v,phase,inAir,white,doze,z){
+ g.save();g.translate(x,y);g.scale(scale*face,scale);g.lineCap='round';g.lineJoin='round'
+ let c=white==='gray'?'#989696':white?'#fff1ce':'#091422',shade=white?'#cea779':'#060c18',rim=white?'#f9ecc5':'#526476',bob=sin(phase*2)*2.4*v+1.1*sin(z*3)+(doze?4:0),swing=sin(z*3.2)*4
+ let hip=-22+bob,head=-36+bob+3*sin(z*1.9)*(!v)
+ g.beginPath();g.moveTo(-17,hip);g.bezierCurveTo(-45,hip+1,-30,-60+swing+v*34,-48+4*sin(z*2),-45+swing+v*28);g.strokeStyle=rim;g.lineWidth=8;g.stroke();g.strokeStyle=c;g.lineWidth=6.6;g.stroke()
+ for(let b=0;b<2;b++)for(let l=-1;l<2;l+=2){let u=phase+PI*(b+(l===1?1:0)),dx=inAir?l*11:sin(u)*10*v,dy=inAir?-10:-max(0,cos(u))*9*v
+ let px=12*l;g.beginPath();g.moveTo(px,hip);g.quadraticCurveTo(px+l*3+dx*.45,hip+11,px+dx,dy-3);g.lineWidth=7;g.strokeStyle=b?c:shade;g.stroke();oval(g,px+dx+2,dy-3,5,3,b?c:shade)}
+ oval(g,-2,hip,23,12,c);oval(g,-13,hip,11,12,c);oval(g,13,hip-4,10,13,c)
+ if(!white){let u=sin(z*6)*3;path(g,[[11,hip-10],[-6,hip-14,-19,hip-4+u,-34-v*14,hip-13+u*2],[-29-v*14,hip-4+u],[-32-v*14,hip+u],[-5,hip+3,5,hip-12,13,hip-4]],'#cf3927');stroke(g,9,hip-5,20,hip-3,'#e8492a',6)}
+ g.save();g.translate(16,head);g.rotate(doze?.29:inAir?-.18:.06*sin(z*2))
+ path(g,[[-13,-3],[-13,-19],[-3,-11],[5,-12],[13,-19],[14,1]],c)
+ path(g,[[-11,-15],[-10,-8],[-6,-10]],'#ac6655');path(g,[[11,-15],[7,-10],[11,-8]],'#ac6655')
+ oval(g,1,0,14,12,c);let blink=doze||z%4.4<.12
+ for(let q of [-2,10]){if(blink){stroke(g,q-2,1,q+1,-.4,white?dark:gold,1.2)}else{oval(g,q,0,2.25,3.2,white?'#1b4047':gold);oval(g,q+.7,0,.68,2.8,white?'#081c29':'#302012');disk(g,q-.5,-1,.66,pale)}}
+ disk(g,5,4,1.2,'#df9374');for(let l of [-1,1])for(let n=-1;n<=1;n++)stroke(g,5+7*l,5+n,5+16*l,5+n*3,white?'#8c7c68':'#baa785',.65);g.restore()
+ if(white){stroke(g,10,hip-5,22,hip-5,'#a53424',3);ring(g,18,hip,2.6,'#aa7328',1.8);stroke(g,18,hip+2,18,hip+8,'#ae7320',2);stroke(g,18,hip+7,21,hip+7,'#ae7320',2)}
+ else{let ty=hip+2;lit(g,17,ty,21,'#ffb53cac');disk(g,17,ty,3.5,gold);disk(g,16,ty-1,1,pale)}
+ g.restore()
+}
+function tram(g,x,y,s,z,wh=0){
+ g.save();g.translate(x,y);g.scale(s,s)
+ for(let k=0;k<4;k++){let x=-93+k*56;disk(g,x,-6,12,'#020c15');ring(g,x,-6,9,'#aa814b',2);stroke(g,x-9*cos(z*12),-6-9*sin(z*12),x+9*cos(z*12),-6+9*sin(z*12),'#cba168',2)}
+ g.translate(0,sin(z*15)*.8)
+ rect(g,-121,-98,233,79,'#121c24');rect(g,-120,-94,228,77,'#17434a');rect(g,-124,-100,234,6,'#9a673b')
+ path(g,[[-131,-99],[-129,-116,-100,-117],[86,-117],[112,-117,118,-99]],'#0f2936');stroke(g,-123,-101,111,-101,gold,2)
+ for(let l of [-92,-54,-16,22,60,91]){let w=l>62?18:30;rect(g,l-15,-88,w,39,'#db9b52');rect(g,l-13,-86,w-4,35,grad(g,-84,-53,'#ffdd8b','#bf652b'));stroke(g,l-15,-77,l+w-15,-77,'#825133',2);lit(g,l,-69,30,'#ffd56f55');if(l===22||l===-54){disk(g,l-4,-60,6,dark);path(g,[[l-12,-50],[l-4,-63],[l+7,-50]],dark)}}
+ for(let off of [-44,-22])stroke(g,-119,off,106,off,'#edb967',1.6)
+ for(let l of [-115,72,103])stroke(g,l,-94,l,-20,'#a87b49',2)
+ text(g,-9,-33,'拾　潮　✦　環　線',10,gold)
+ rect(g,110,-45,6,15,gold);lit(g,115,-39,64,'#ffc75da0')
+ path(g,[[114,-41],[290,-92],[290,-8]],'#ffdd881f')
+ if(wh>0)for(let i=0;i<7;i++){let h=(.95-wh)+i*.1;disk(g,44-h*48,-110-50*h,3+7*h,'#ffffdf5c')}
+ g.restore()
+}
+
+
+const K='negatives',s=get(K)||{photos:[],room:0,hour:[6,12,3],choice:'',done:false,subject:0}
+const melody=[2,4,1,2,0,-1,4,5,3,-1,0,2],tempo=.87
+const img=new Image(),art=new Image()
+const scenes=['停业的暗房','雨后的盐花巷','钟楼机芯']
+const shots=[
+ {label:'迟到的显影液',title:'第一张　·　画外的爪子',u:.205,v:.67,h:4,clue:'凌晨四点，红灯右下的桌子上，谁在守着钥匙？',text:'铜钥匙被放在药水里，显出了一根从没见过的灰胡须。\n\n相纸背后有一行字。\n「合照收费两尾小鱼。替拍照的人留个位置，免单。」'},
+ {label:'无轨列车',title:'第二张　·　一个空座位',u:.56,v:.53,h:18,clue:'傍晚六点，看电车轨道转弯的地方。',text:'车厢里只有一个空座位。售票员用围巾把它围了起来，像有人刚刚站起身。\n\n空座旁的窗户上，贴着一张车票。'},
+ {label:'缺席的人',title:'第三张　·　灰猫',u:.39,v:.51,h:0,clue:'午夜十二点，找大钟正中的横梁。',text:'「我知道少了谁。」白猫说。\n\n在零号车厢里，住着一只总把自己藏回箱子里的灰猫。镇上所有的照片，都是它拍的。\n\n「我也想留下一张照片。可是每次我跑到你们中间，快门已经响过了。」'},
+ {label:'海里的一扇窗',title:'加印　·　夜班',u:.60,v:.45,h:21,clue:'晚上九点，朝窗外看，灯塔右边有东西在游。',text:'邮差鲸把暗房当作了海底邮局的夜间窗口。它在玻璃上蹭了两下，请你把那盏红灯留到早晨。'},
+ {label:'伞下的顾客',title:'加印　·　下雨的地方',u:.823,v:.694,h:7,clue:'清晨七点，那把红伞底下有谁在等雨？',text:'一条鱼支着伞，在等它的海下回来。你给它舀了一瓢水。\n\n它说谢谢，收起伞，游走了。'},
+ {label:'一只纸鸟',title:'加印　·　借走七分钟',u:.75,v:.225,h:12,clue:'正午钟响，右边小铜钟下飘着一只纸船。',text:'画在车站钟面上的麻雀托纸船带了张字条。\n\n「七分钟早就还了。八秒钟你们慢慢用，不着急。」'}
+]
+let u=.5,v=.5,drag=null,room=s.room,frameBox=null,mode='camera',focusHint=false,auto=0,savedFrame=null,flash=0,expose=0,carry=0
+const chosen=()=>s.room+(s.subject?3:0),info=()=>shots[chosen()]
+ctrl.hidden=false
+let row=el(ctrl,'div',null,'slider')
+let hour=el(row,'span','时间'),slider=el(row,'input'),number=el(row,'span')
+slider.type='range';slider.min=0;slider.max=23;slider.step=1;slider.setAttribute('aria-label','拍摄小时')
+let count=()=>s.photos.filter(x=>x<3).length
+function dist(){let d=abs(info().h-s.hour[s.room]);return min(d,24-d)}
+function near(){return hypot(u-info().u,(v-info().v)*.5)}
+function note(){
+ let i=info(),q=dist(),hit=near()<.103
+ number.textContent=String(s.hour[s.room]).padStart(2,'0')+' 时'
+ $('sub').textContent=q>0?(q<=2?'底片发热了。再调一点时间。':'拖动时间刻度，找出藏在画里的东西。'):hit?'合焦　·　可以按快门了。':'时间对了。把方框移到发光的影子上。'
+}
+slider.oninput=()=>{s.hour[s.room]=+slider.value;note();save();if(!dist())bell(4);else tone(143+7*slider.value,.17,.041)}
+function choose(i){
+ done();mode='camera';s.room=i%3;s.subject=+(i>=3);slider.value=s.hour[s.room];ctrl.hidden=false;u=.5;v=.5;focusHint=false;save()
+ head('明天照相馆　/　'+s.photos.length+' · 6',scenes[s.room])
+ let b=[['按快门',shoot],['调焦帮手',assist],['换景',journal]]
+ if(count()===3)b.unshift([s.done?'重拍合照':'拍张合照',gather])
+ ui(info().clue,'',b);note()
+}
+function assist(){if(dist()){s.hour[s.room]=info().h;slider.value=info().h;toast('对好了时间。再移动取景框。');bell(1)}
+ else{focusHint=true;u=info().u;v=info().v;toast('快门已准备好。');bell(4)}
+ note();save()}
+function pos(e){let [x,y]=pointer(e),[l,b,w,h]=frameBox;u=clamp((x-l)/w,.04,.96);v=clamp((y-b)/h,.07,.93);note()}
+can.onpointerdown=e=>{if(mode!=='camera'||!frameBox)return;drag=e.pointerId;can.setPointerCapture(drag);pos(e)}
+can.onpointermove=e=>{if(drag===e.pointerId)pos(e)}
+can.onpointercancel=can.onpointerup=()=>drag=null
+function photo(g,id,z,mood=1){
+ let j=id%3,p=shots[id]
+ g.drawImage(img,0,j*512+4,1024,504,0,0,1024,504)
+ let warm=abs(s.hour[j]-12)/12
+ rect(g,0,0,1024,504,'rgba(2,13,45,'+warm*.24+')')
+ if(j===1)for(let i=0;i<74;i++){let x=1024*rnd(i),y=fract(z*.62+rnd(i+264))*504;stroke(g,x,y,x-4,y+18,'#ffe4bb7d',1)}
+ else if(j===0)lit(g,125,170,148+8*sin(z*3),'#ff5a2a76')
+ else for(let i=0;i<26;i++)star(g,rnd(i)*1000,fract(.026*z+rnd(i+59))*500,3,pale)
+ if(mood<=0)return
+ let x=p.u*1024,y=p.v*504;g.save();g.globalAlpha=mood
+ lit(g,x,y,132+sin(z*2)*13,'#6bffefb3')
+ if(id===0){g.save();g.translate(x,y);g.rotate(-.62+.14*sin(z*2));ring(g,0,-31,21,gold,9);stroke(g,0,-9,0,57,gold,10);stroke(g,0,37,20,37,gold,11);stroke(g,0,56,21,56,gold,10);g.restore()}
+ if(id===1)tram(g,x+17*sin(z),y+45,.89,z,1)
+ if(id===2){cat(g,x,y+36,1.54,-1,0,0,false,'gray',false,z);stroke(g,x-56,y+36,x+45,y+36,'#f2c17a',3)}
+ if(id===3)whale(g,x+18*cos(z),y+8*sin(z),.92,z)
+ if(id===4)fish(g,x,y,3.4,z,gold)
+ if(id===5)boat(g,x+sin(z)*22,y+sin(z*2)*11,3.3,pale)
+ for(let i=0;i<15;i++)star(g,x+cos(i*1.51+z*.3)*88,y+sin(i*1.51+z*.3)*56,1.5+rnd(i)*3,pale)
+ g.restore()
+}
+function draw(dt){
+ rect(g,0,0,W,H,grad(g,0,H,'#142931','#051727'))
+ if(mode==='group'){groupFrame(g,W,H,t);auto+=dt
+ if(auto>=8&&carry!==2&&carry!==3){if(!s.choice)s.choice='右';carry=3;s.done=true;flash=.95;chord();save();welcome()}
+ if(s.done&&auto>8.8&&carry===3){carry=2;result()}
+ return}
+ let w=W-18,h=w*504/1024,top=max(68,(H-h)*.28),cx=W*.5,r=min((H-top-h-24)*.475,W*.225)
+ if(r<27){h=min(h,H-100);r=0}
+ frameBox=[9,top,w,h];rect(g,6,top-3,w+6,h+6,'#9a7b4a')
+ let id=chosen(),z=max(0,1-dist()/3)
+ g.save();g.translate(9,top);g.scale(w/1024,h/504);photo(g,id,t,z);g.restore()
+ let x=9+u*w,y=top+v*h,R=w*.102,c=dist()===0&&near()<.103?aqua:pale
+ for(let a of [-1,1])for(let b of [-1,1]){stroke(g,x+a*R,y+b*R,x+a*R*.53,y+b*R,c,2.4);stroke(g,x+a*R,y+b*R,x+a*R,y+b*R*.53,c,2.4)}
+ ring(g,x,y,R*.25,c,1);disk(g,x,y,1.8,c);if(r>0){
+ let q=top+h+12+r
+ for(let k=0;k<44;k++){let a=k*PI/22;stroke(g,cx+(r+2)*cos(a),q+(r+2)*sin(a),cx+(r+6)*cos(a),q+(r+6)*sin(a),gold,1)}
+ disk(g,cx,q,r+2,gold);g.save();g.beginPath();g.arc(cx,q,r,0,tau);g.clip();rect(g,0,0,W,H,dark)
+ g.translate(cx,q);let m=r/112;g.scale(m,m);g.translate(-1024*u,-504*v);photo(g,id,t,z);g.restore();ring(g,cx,q,r,c,1.5)
+ stroke(g,cx-7,q,cx+7,q,c);stroke(g,cx,q-7,cx,q+7,c)
+ text(g,W*.106,q-9,s.subject?'加 印':'底 片',12,gold);text(g,W*.106,q+12,'0'+(s.room+1),17,pale)
+ text(g,W*.89,q-9,'对 焦',12,gold);text(g,W*.89,q+12,dist()?'…':near()<.103?'就 绪':'移 动',13,c)}
+ if(flash>0){rect(g,0,0,W,H,'rgba(255,245,212,'+flash+')');flash-=dt*3}
+}
+function shoot(){
+ if(dist()||near()>=.103){toast(dist()?'还没到那个钟点。':'影子没有进框。再往它那儿挪一点。');tone(106,.29,.06,72);return}
+ tone(880,.085,.12,94);tone(138,.22,.11,62);develop(chosen())
+}
+function printCanvas(i){
+ let a=document.createElement('canvas');a.width=1024;a.height=504;photo(a.getContext('2d'),i,2.7);return a
+}
+function develop(i){
+ pop('暗房　/　显影盘','让相纸见光','用手指来回擦拭这张底片，或者按下方的显影杆。',[])
+ let plate=el(extra,'canvas');plate.width=640;plate.height=315;plate.style.width='100%';plate.style.maxHeight='none'
+ let a=plate.getContext('2d'),p=printCanvas(i),cells=new Set(),down=null
+ function reveal(){let n=cells.size
+ a.drawImage(p,0,0,640,315)
+ for(let y=0;y<9;y++)for(let x=0;x<18;x++){let k=y*18+x;if(!cells.has(k))rect(a,x*640/18,y*35,37,36,'rgba(17,9,16,'+(.96-n/240)+')')}
+ $('prose').textContent='来回擦拭相纸　·　显影 '+min(100,round(n*100/96))+'%'
+ if(n>=96){add(s.photos,i);save();chord();revisit(i)}
+ }
+ function rub(e){let r=plate.getBoundingClientRect(),x=floor((e.clientX-r.left)/r.width*18),y=floor((e.clientY-r.top)/r.height*9)
+ for(let X=max(0,x-2);X<=min(17,x+2);X++)for(let Y=max(0,y-2);Y<=min(8,y+2);Y++)cells.add(Y*18+X);reveal()}
+ plate.onpointerdown=e=>{down=e.pointerId;plate.setPointerCapture(down);rub(e)}
+ plate.onpointermove=e=>{if(e.pointerId===down)rub(e)};plate.onpointerup=plate.onpointercancel=()=>down=null
+ opts($('opts'),[['推动显影杆',()=>{let n=cells.size;for(let i=0;i<162&&cells.size<n+34;i++)cells.add((i*67)%162);bell(floor(n/25));reveal()}],['重拍',done]])
+ reveal()
+}
+function revisit(i){
+ let next=[0,1,2].find(k=>!s.photos.includes(k)),a=[]
+ if(next!==undefined)a.push(['去下一处',()=>choose(next)])
+ else a.push([s.done?'再看合照':'拍张合照',gather])
+ if(i<3&&!s.photos.includes(i+3))a.push(['找加印片',()=>choose(i+3)])
+ a.push(['回相册',journal])
+ let p=shots[i],txt=p.text+(i===1?'站名是「'+(mem.address||'外婆还在晒被子的下午')+'」。':'')
+ if(i===0&&mem.marks[0])txt+='\n\n你拿出第一夜的铜钥匙。两道锈痕，严丝合缝。'
+ pop(p.label+'　/　'+String(p.h).padStart(2,'0')+' 时',p.title,txt,a)
+ extra.append(printCanvas(i))
+}
+function journal(){
+ pop('明天照相馆　/　'+s.photos.length+' · 6','六格底片','每个地方的同一天里，都有两张不同的相片。拍齐前三张，就能拍合照。',[['回到取景器',()=>choose(chosen())]])
+ for(let i=0;i<6;i++){let n=i,yes=s.photos.includes(i)
+ btn(extra,(yes?'✦　':'○　')+scenes[i%3]+'　·　'+(i>2?'加印':'底片')+'　'+shots[i].label,()=>yes?revisit(n):choose(n))}
+ btn(extra,'去潮印铺　·　印样 '+mem.prints.length+'/6',()=>library.go(12))
+ if(mem.prints.length===6)btn(extra,'显影　·　合照的背面',()=>pop('暗房　/　灯下看','没有站在画面里的人','相纸背面有六排凹痕。你把它贴上灯罩，屋里就下起了金色的雨。\n\n「原来灰猫每次替我们照相，都在背面按了一枚爪印。」\n\n白猫把相框里的玻璃取了出来。第二天，镇上多了一种两面都能看的相框。'))
+ btn(extra,mem.moonScore?.length?'重看星孔车票':'借一枚放大镜 · 月光验票员',()=>library.go(11))
+ if(count()===3)btn(extra,s.done?'看合照':'一起合影',gather,'gold')
+}
+function gather(){
+ pop('照相馆　/　最后一格','拍照的也要入镜','快门线太短，灰猫跑不回来。\n\n'+(mem.marks[3]?'你把昨夜的八秒钟接到快门上。':'白猫先借给你八秒钟。第四夜里还能亲手弹出一段。')+'\n\n按下快门后，点左边或右边的空位，把灰猫叫过来。',[['按下延时快门',countdown],['先逛逛',journal]])
+}
+function countdown(){done();mode='group';ctrl.hidden=true;auto=0;carry=0;save()
+ head('明天照相馆　/　自拍','合照里少了一只猫')
+ ui('挑一处空位，给灰猫留个地方。','八秒后它会跑进去。也可以直接选位置。',[['留在左边',()=>seat('左')],['留在右边',()=>seat('右')]])
+ can.onclick=e=>{if(mode==='group'&&auto<8)seat(pointer(e)[0]<W/2?'左':'右')}
+}
+function seat(x){s.choice=x;save();bell(3);carry=1;ui('你拍了拍'+x+'边的空位。','灰猫正在跑来。',[['立即拍下',()=>{auto=7.92}]])}
+function welcome(){head('合照已洗好　/　全家福','这一次，谁都没有缺席。');ui('凳子还温着，镜头后面空了。','新的相片已放入行李箱。',[['翻到背面',result],['再拍一次',countdown],['去寄小镇',()=>library.go(5)]])}
+function result(){
+ pop('第五夜　/　相片背面','致下一位客人','你在照片背后摸到三条压痕。\n\n灰猫说，每一条都是邮差鲸走过的路。如今海水退了，最后一段路得用光来铺。\n\n'+(s.photos.length===6?'六张底片叠起来，恰好显出镇子背面那盏一直朝外亮着的灯。':'相册里还有几处空白。灰猫留下了一小卷加印用的胶片。'),[['第六夜　·　出发',()=>library.go(5)],['看相册',journal],['留下',done]])
+}
+function groupFrame(g,w,h,z){
+ g.drawImage(img,0,4,1024,504,0,h*.14,w,w*.492)
+ let y=h*.14+w*.435,k=w/465
+ rect(g,0,y,w,h-y,grad(g,y,h,'#493123','#071624'))
+ let p=clamp((auto-1.6)/5.6),a=s.choice==='左'?-1:1
+ cat(g,w*.43,y,k*.9,1,0,0,false,false,false,z)
+ cat(g,w*.57,y,k*.9,-1,0,0,false,true,false,z+.5)
+ if(auto>1.5)cat(g,w*(.5+a*(.66-.40*p)),y-abs(sin(12*p*PI))*(p<1?4:0),k*.86,-a,p<1?1:0,p*60,false,'gray',false,z)
+ text(g,w/2,y+42,auto>=8?'一、二、三。':'还剩 '+ceil(8-auto)+' 秒',18,pale)
+ text(g,w/2,y+73,auto>=8?'快门按下的那一刻，机器自己眨了眼。':'',13,gold)
+ if(auto<8){for(let i=0;i<8;i++)disk(g,w/2+(i-3.5)*23,y+83,5,i<=floor(auto)?gold:'#815738')
+ if(expose!==floor(auto)+1){expose=floor(auto)+1;bell(mem.duet.length?mem.duet[expose-1]-1:(expose+2)%7)}}
+ if(flash>0){rect(g,0,0,w,h,'rgba(255,255,240,'+flash+')');flash-=.042}
+}
+img.onload=()=>{choose(chosen());start()
+ if(!s.photos.length)pop('第五夜　/　钟楼街 12 号','明天照相馆','门上挂着一张营业告示。\n\n「为没来得及拍照的昨天补拍。请带上当时的时间。」\n\n柜台上放着三张未曝光的底片。第一张背面写着，凌晨四点，暗房红灯的右下方。',[['拿起相机',done]])}
+img.src=library.art(6)
+
+</script></body></html>

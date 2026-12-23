@@ -1,0 +1,396 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert'),{createCanvas}=require('@napi-rs/canvas')
+const read=f=>fs.readFileSync(f,'utf8'),out=process.argv[2]||'index.html',src=expandMedia(read(out))
+function expandMedia(html){
+ const path=require('path')
+ return html.replace(/<!-- media:start -->[\s\S]*?<!-- media:end -->/,area=>{
+  let contents=[]
+  const document={createElement:()=>({}),body:{append:n=>contents.push('<script type="'+n.type+'" id="'+n.id+'">'+n.textContent+'</script>')}}
+  const sandbox=vm.createContext({document})
+  vm.runInContext(area.split('id="offline-media">')[1].split('</script>')[0],sandbox)
+  for(const [,name] of area.matchAll(/src="(media\/part-\d+\.js)"/g))vm.runInContext(read(path.resolve(path.dirname(out),name)),sandbox)
+  assert.equal(contents.length,269)
+  return contents.join('\n')
+ })
+}
+const data=JSON.parse(src.split('id="library" type="application/json">')[1].split('</script>')[0])
+assert(data.docs.length===14&&data.thumbs.length===9)
+if(fs.existsSync('media')&&fs.statSync('media').isFile())assert(src.includes(read('media')))
+for(let i=0;i<7;i++)if(fs.existsSync((i+1)+'.html'))assert(data.docs[i]===read((i+1)+'.html'))
+const store={twinbay:JSON.stringify({level:0,routes:['','','','','',''],lit:[],bottles:[],seen:false,best:[0,0,0,0,0,0]})},noop=()=>{},db={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v}
+let shelf
+function screen(n,w=390,h=485){
+ const stage=createCanvas(w,h),nodes={},assets={},queue=[]
+ class E{
+ constructor(name){this.classList={add:noop,remove:noop};this.tag=name;this.style={};this.children=[];this.hidden=false;this.value='';this.textContent='';this.clientWidth=w;this.clientHeight=h}
+ append(...args){this.children.push(...args)}
+ replaceChildren(...x){this.children=x}
+ querySelector(name){return this.children.find(o=>o.tag===name)||(name==='article'?new E('article'):null)}
+ setPointerCapture(){} focus(){} setAttribute(){} addEventListener(){} remove(){} click(){this.onclick?.()}
+ getBoundingClientRect(){return {top:0,left:0,width:w,height:h}}
+ getContext(){return stage.getContext('2d')}
+ }
+ let html=n?data.docs[n-1]:src.slice(0,src.indexOf('<script type="application/octet-stream"'))
+ for(let [_,id] of html.matchAll(/\bid=["']?([a-zA-Z0-9_-]+)/g))nodes[id]=new E(id)
+ if(!n){nodes.library={textContent:JSON.stringify(data)};for(let i=0;i<18;i++)nodes['asset'+i+'-0']={textContent:'dummy'}}
+ if(nodes.veil)nodes.veil.hidden=true
+ const ctx={window:null,document:{getElementById:id=>nodes[id],createElement:tag=>new E(tag),addEventListener:noop},Image:class{set src(a){this.complete=true;this.onload?.()}},devicePixelRatio:1,parent:{shelf},localStorage:db,addEventListener:noop,requestAnimationFrame:noop,cancelAnimationFrame:noop,setTimeout:noop,Blob,URL:{createObjectURL:b=>{ctx.saved=b;return 'local'}},console}
+ ctx.window=ctx;vm.createContext(ctx)
+ const js=code=>vm.runInContext(code,ctx)
+ js((n?html:src).split('<script>')[1].split('</script>')[0])
+ let tap=(x,y,end)=>{let ev=([a,b])=>({clientX:a,clientY:b,pointerId:1});nodes.world.onpointerdown(ev([x,y]));if(end)nodes.world.onpointermove?.(ev(end));nodes.world.onpointerup?.(ev(end||[x,y]))}
+ return {ctx,js,nodes,tap,stage}
+}
+;(async()=>{
+ let box=screen(0);shelf=box.ctx.shelf
+ for(let i=0;i<14;i++){box.ctx.openChapter(i);assert(box.nodes.page.children.at(-1).srcdoc.includes('<script>'));box.ctx.guide();box.ctx.home()}
+ console.log('All 14 opened')
+ let a=screen(10),run=a.js
+ run('done();frame(32)')
+ let xy=i=>run('center('+i+')')
+ a.tap(...xy(0),xy(3));assert.equal(run('cur()[0]'),0)
+ run('undo()');assert.equal(run('cur()[0]'),3)
+ a.tap(...xy(0));a.tap(...xy(3));assert.equal(run('cur()[0]'),0)
+ a.tap(...xy(2),xy(5));assert.equal(run('which()'),0)
+ run('receipt(0);switchTo(1);frame(800)')
+ fs.writeFileSync('scene.png',a.stage.toBuffer('image/png'))
+ const result=run(`(()=>{
+ let wins=[0,0,0],count=0,worst=0
+ const permutations=a=>a.length?a.flatMap((v,i)=>permutations(a.filter((_,j)=>i!==j)).map(p=>[v,...p])):[[]]
+ const items=permutations([0,1,2,3,4,5])
+ for(let n=0;n<3;n++)for(let z of items){
+ let j=targets[n].findIndex(q=>q.join()===z.join())
+ if(check(z,n).every(Boolean)!==(j>=0))throw Error('unexpected solution')
+ if(j>=0)wins[n]++
+ for(let stamps of n===2?[[],[2],[3],[2,3]]:[[]]){
+ s.level=n;s.stamps=stamps;s.boards[n]=z.slice();hint=null
+ let k=0
+ while(which()<0){coach();coach();glints=[];if(++k>6)throw Error('hint loop '+z)}
+ worst=max(worst,k);count++
+ }
+ }
+ return {wins,count,worst}
+ })()`)
+ console.log(result)
+ run("s.stamps=[];for(let i=0;i<3;i++){switchTo(i);s.boards[i]=targets[i][0].slice();receipt(i)}flip();coach();coach();receipt(which());done();frame(4000)")
+ assert.equal(run('s.stamps.length'),4)
+ run('flip();coach();coach()');assert.equal(run('which()'),2)
+ run('flip();coach();coach()');assert.equal(run('which()'),3)
+ for(let [w,h]of [[320,290],[390,490],[620,640]]){
+ let q=screen(10,w,h);q.js("done();frame(32);frame(900)");assert.equal(q.js('s.stamps.length'),4)
+ }
+ let rain=screen(8);rain.js('done();W=390;H=485;grid={x:30,y:250,dx:42,dy:36};')
+ let before=rain.js('s.score.join()')
+ rain.tap(46,262,[101,312]);assert.notEqual(before,rain.js('s.score.join()'))
+ rain.js('revert()');assert.equal(before,rain.js('s.score.join()'))
+ rain.ctx.journal()
+ let songs=rain.nodes.extra.children.filter(el=>el.textContent.startsWith('夜班收据'))
+ assert.equal(songs.length,2)
+ songs[0].click();let outNotes=rain.js('s.score.slice(0,7)');rain.ctx.stopRain()
+ songs[1].click();assert.equal(rain.js('s.score.slice(0,7).join()'),outNotes.reverse().join())
+ let town=screen(9);town.js('done();visit(4)');assert(town.nodes.prose.textContent.includes('回程票'))
+ town.js('visit(1)');assert(town.nodes.prose.textContent.includes('身高'))
+ town.js('visit(7)');assert(town.nodes.prose.textContent.includes('同一天'))
+ let restore=async o=>{box.ctx.transfer();let f=box.nodes.insert.children[0];f.files=[new Blob([JSON.stringify(o)])];await f.onchange();assert.equal(box.nodes.title.textContent,'替换当前记录？');box.nodes.buttons.children[1].click()}
+ box.ctx.backup();let backup=JSON.parse(await box.ctx.saved.text())
+ assert(backup.chapters.nightshift)
+ for(let v of ['six','nine']){
+ await restore({version:'shichao.'+v+'.1',last:0,chapters:{dawn:JSON.stringify({key:true,read:[0,1,2]})}})
+ assert(box.ctx.progress()[0]);assert.equal(box.ctx.memory().receipts.length,4)
+ }
+ shelf.setItem('nightshift','{}');await restore(backup);assert.equal(box.ctx.memory().receipts.length,4)
+ box.ctx.transfer();let f=box.nodes.insert.children[0];backup.chapters.nightshift='{"level":0,"boards":[],"stamps":[]}';f.files=[new Blob([JSON.stringify(backup)])];await f.onchange();assert(box.nodes.insert.children.at(-1).textContent.includes('未能辨认'))
+ console.log('tap, drag, undo, multi-width canvas, rain undo, 3 story links, six/nine/v1.1 import, invalid rejection OK')
+ const bay=screen(11)
+ bay.js("done();frame(40);frame(500)")
+ console.log(bay.js(`(()=>{
+ let results=[]
+ for(let n=0;n<6;n++){
+ let start=reconstruct(n,''),Q=[start],seen=new Set([start.join()]),dead=0,miss=0
+ for(let v of Q){
+ if(reached(v))continue
+ if(plan(n,v)==null)dead++
+ if(plan(n,v,true)==null)miss++
+ for(let k=0;k<(n>=3?5:4);k++){
+ let q=step(maps[n],v,k)
+ if(!q||seen.has(q.join()))continue
+ Q.push(q);seen.add(q.join())
+ }}
+ let paths=[plan(n,start),plan(n,start,true)]
+ if(!paths.every((p,i)=>p&&reached(reconstruct(n,p))&&(!i||reconstruct(n,p)[3])))throw Error('map '+n)
+ results.push([n+1,Q.length,dead,miss,...paths])
+ }
+ return results
+ })()`))
+ bay.tap(65,375,[65,290]);assert.equal(bay.js('route()'),'2')
+ bay.ctx.back();assert.equal(bay.js('route()'),'')
+ bay.js("load(5);frame(1510);frame(2140)")
+ fs.writeFileSync('bay.png',bay.stage.toBuffer('image/png'))
+ for(let i=0;i<6;i++){
+ bay.ctx.load(i);bay.ctx.restart(true)
+ let steps=0
+ while(!bay.js('reached(state)')){
+ bay.ctx.coach();bay.ctx.coach();bay.ctx.frame(2200+steps*450)
+ assert(++steps<=25)
+ }
+ assert.equal(bay.js('s.best[s.level]'),steps)
+ bay.ctx.report();bay.ctx.done();bay.ctx.frame(10000)
+ }
+ assert.equal(bay.js('s.bottles.length'),6)
+ bay.ctx.epilogue();bay.ctx.done();bay.ctx.frame(11000);bay.ctx.frame(11100);fs.writeFileSync('end.png',bay.stage.toBuffer('image/png'))
+ assert.equal(box.ctx.memory().bayLetters.length,6)
+ let b=screen(11,320,278);b.ctx.done();b.ctx.load(4);b.ctx.frame(70);b.ctx.frame(500)
+ fs.writeFileSync('mobile.png',b.stage.toBuffer('image/png'))
+ assert.equal(b.js('s.bottles.length'),6)
+ b.ctx.holdStory(true);let clock=b.js('t');b.ctx.frame(1300);assert.equal(b.js('t'),clock)
+ b.ctx.holdStory(false);b.ctx.frame(1400);assert(b.js('t')>clock)
+ b.ctx.restart();b.ctx.move(4);assert.equal(b.js('state[2]'),1)
+ let saved=screen(11);saved.ctx.done();assert.equal(saved.js('route()'),'4')
+ const show=JSON.parse(shelf.getItem("windmail")||'{"cargo":[],"fish":[],"pos":[0.49,0.89]}');show.printShown=true;shelf.setItem("windmail",JSON.stringify(show));const seventh=screen(7);seventh.ctx.done();seventh.ctx.journal()
+ assert(seventh.nodes.extra.children.some(x=>x.textContent.includes('保存合照')))
+ let ninth=screen(9);ninth.ctx.done();ninth.ctx.visit(4);assert(ninth.nodes.prose.textContent.includes('不用凳子'))
+ box.ctx.backup();let complete=JSON.parse(await box.ctx.saved.text())
+ shelf.setItem('twinbay','{}');await restore(complete);assert.equal(box.ctx.memory().bayLetters.length,6)
+ let prev={...complete,chapters:{...complete.chapters}};delete prev.chapters.twinbay;await restore(prev);assert.equal(box.ctx.memory().bayLetters.length,6)
+ box.ctx.transfer();let inv=box.nodes.insert.children[0],broken=JSON.parse(complete.chapters.twinbay);broken.routes[4]='4444x'
+ complete.chapters.twinbay=JSON.stringify(broken);inv.files=[new Blob([JSON.stringify(complete)])];await inv.onchange();assert(box.nodes.insert.children.at(-1).textContent.includes('未能辨认'))
+ console.log('Six maps, 6 bottles, hold, restore, legacy no-bay save, bad routes, chapter links passed')
+{
+ for(const html of data.docs)new Function(html.split('<script>')[1].split('</script>')[0])
+ const original=box.ctx.document.createElement
+ box.ctx.atob=atob;box.ctx.URL.revokeObjectURL=noop
+ box.ctx.document.createElement=t=>Object.assign(original(t),{pause:noop,load:noop,removeAttribute:noop,play:async()=>{}})
+ const assets=[]
+ for(let [,id,index,v] of src.matchAll(/id="asset(\d+)-(\d+)">([^<]+)/g)){
+ box.nodes['asset'+id+'-'+index]={textContent:v};assets[id]=(assets[id]||'')+v
+ }
+ assert.equal(assets.length,18)
+ for(let i=0;i<7;i++){
+ box.ctx.show(i)
+ assert(Buffer.from(await box.ctx.saved.arrayBuffer()).equals(Buffer.from(assets[i+11].split(',')[1],'base64')))
+ box.ctx.closePop()
+ }
+ console.log('Seven film blobs match')
+ const photos=await Promise.all([5,7,9,10].map(i=>require('@napi-rs/canvas').loadImage(Buffer.from(assets[i].split(',')[1],'base64'))))
+ function createMoon(w,h){
+ let q=screen(12,w,h),el=q.ctx.document.createElement;q.ctx.navigator={}
+ q.ctx.document.createElement=t=>t==='canvas'?Object.assign(createCanvas(10,10),{style:{},setAttribute:noop,getBoundingClientRect:()=>({width:1080,height:1360,left:0,top:0})}):el(t)
+ q.ctx.photos=photos;q.js('done();photo=photos[s.scene];frame(32)')
+ return q
+ }
+ let moon=createMoon(390,510),ms=80
+ moon.js('cycle();hint();hint();frame(75)')
+ for(let j of [0,2,1,3]){
+ moon.js('load('+j+');photo=photos[s.scene]');moon.ctx.frame(ms+=55)
+ for(let d of [1,0,2]){
+ let i=j*3+d,[x,y]=moon.js('place('+i+')')
+ let e={clientX:x,clientY:y,pointerId:1}
+ moon.nodes.world.onpointerdown(e);moon.ctx.frame(ms+=80)
+ assert.equal(moon.js('hover'),i)
+ if(!i)fs.writeFileSync('magnifier.png',moon.stage.toBuffer('image/png'))
+ moon.nodes.world.onpointerup(e);assert(moon.js('has('+i+')'));moon.ctx.done();moon.ctx.frame(ms+=55)
+ }
+ if(j===0){moon=createMoon(320,245);assert.equal(moon.js('s.order.length'),3)}
+ }
+ moon.ctx.ticket();let pass=moon.nodes.extra.children[0]
+ fs.writeFileSync('ticket.jpg',pass.toBuffer('image/jpeg',95))
+ pass.onclick({detail:1,clientX:300,clientY:520});for(let j=0;j<70;j++)moon.ctx.frame(ms+=80);assert(moon.js('miniDraw===null'));assert(moon.nodes.prose.textContent.includes('最后一拍'))
+ pass.onclick({detail:1,clientX:722,clientY:170})
+ assert(box.ctx.memory().moonSecret)
+ let rain=screen(8);rain.ctx.journal();rain.nodes.extra.children.find(x=>x.textContent.includes('星孔车票')).click()
+ assert.equal(rain.js('s.score.join()'),box.ctx.memory().moonScore.join())
+ box.ctx.openChapter(11);box.ctx.home();box.ctx.backup();let full=JSON.parse(await box.ctx.saved.text())
+ shelf.setItem('moonticket','{}');await restore(full);assert(box.ctx.memory().moonSecret);assert.equal(createMoon(420,570).js('s.order.length'),12)
+ console.log('Four pictures, 12 punches, lens, reload, ticket, secret, music and backup OK')
+
+ assert.equal(full.resume,11)
+ box.ctx.home();assert(box.nodes.read.textContent.includes('月光验票员'));box.nodes.read.click();assert.equal(box.js('active'),11);box.nodes.next.click();assert.equal(box.js('active'),7);box.ctx.home()
+ const rail=screen(3);rail.ctx.journal();rail.nodes.extra.children.find(x=>x.textContent.includes('第十三个孔')).click();assert(rail.nodes.prose.textContent.includes('帽檐'))
+ const studio=screen(5);studio.ctx.journal();studio.nodes.extra.children.find(x=>x.textContent.includes('星孔车票')).click();assert.equal(box.js('active'),11);box.ctx.home()
+ const old12=JSON.parse(JSON.stringify(full));delete old12.resume;delete old12.chapters.moonticket
+ await restore(old12);assert(box.ctx.memory().moonSecret)
+ const bad13=JSON.parse(JSON.stringify(full)),mt=JSON.parse(bad13.chapters.moonticket);mt.order[1]=mt.order[0];bad13.chapters.moonticket=JSON.stringify(mt)
+ box.ctx.transfer();const inp=box.nodes.insert.children[0];inp.files=[new Blob([JSON.stringify(bad13)])];await inp.onchange()
+ assert(box.nodes.insert.children.at(-1).textContent.includes('未能辨认'));assert.equal(shelf.getItem('moonticket'),full.chapters.moonticket)
+ moon.ctx.journal();moon.nodes.extra.children.find(x=>x.textContent.includes('再走一趟')).click();moon.nodes.opts.children[0].click()
+ assert.equal(moon.js('s.order.length'),0);assert.equal(moon.js('s.saved.length'),12);assert(box.ctx.memory().moonSecret)
+ let trial=createMoon(360,510);trial.nodes.world.onpointerdown({pointerId:1,clientX:180,clientY:250});trial.nodes.world.onpointermove({pointerId:1,clientX:185,clientY:256});trial.nodes.world.onpointercancel();assert.equal(trial.js('hand'),null)
+ trial.nodes.world.onkeydown({key:'ArrowDown',preventDefault:noop});assert(trial.js('focus'));trial.tap(175,230,trial.js('place(2)'));assert(trial.js('has(2)'))
+ console.log('Railway, studio, home, backup 1.2, duplicate rejection, replay, cancel, keys, drag OK')
+
+}
+{
+ box.nodes.press.click();assert.equal(box.js('active'),12)
+ let q=screen(13,380,490),tick=80
+ q.js('done();frame(40)')
+ let xy=k=>q.js('point('+k+')')
+ q.tap(...xy(6));assert.equal(q.js('B()[0]'),6)
+ q.js('undo()');assert.equal(q.js('B()[0]'),-1)
+ q.tap(...xy(24));assert.equal(q.js('B()[0]'),-1)
+ q.tap(...xy(12),xy(6));q.ctx.frame(tick+=60)
+ fs.writeFileSync('press.png',q.stage.toBuffer('image/png'))
+ q=screen(13,320,250);q.ctx.frame(tick+=60);assert.equal(q.js('B()[0]'),6)
+ q.tap(...xy(13));assert(q.js('complete()'))
+ q.nodes.acts.children[0].click();assert(q.nodes.prose.textContent.includes('脚印'))
+ q.ctx.done()
+ let plans=box.ctx.shelf.plates()
+ assert.equal(plans.map(p=>p.ways.length).join(),'1,1,1,1,1,2')
+ for(let i=1;i<6;i++){
+ q.ctx.enter(i);q.ctx.frame(tick+=60)
+ if(i===3){
+ q.tap(...xy(6));q.ctx.frame(tick+=60)
+ fs.writeFileSync('short.png',q.stage.toBuffer('image/png'))
+ }
+ for(let j=0;j<4&&!q.js('complete()');j++){
+ q.ctx.hint();let k=q.js('tip');assert(k>=0)
+ if(j%2)q.ctx.hint();else q.tap(...xy(k))
+ q.ctx.frame(tick+=100)
+ }
+ assert(q.js('complete()'))
+ }
+ q.ctx.reset();q.ctx.hint();q.ctx.hint();q.ctx.hint();q.ctx.hint();q.ctx.hint();q.ctx.hint()
+ assert(q.js('complete()'));assert.equal(box.ctx.memory().ferries.length,2)
+ assert.equal(box.ctx.memory().prints.length,6)
+ let el=q.ctx.document.createElement
+ q.ctx.document.createElement=t=>t==='canvas'?Object.assign(createCanvas(10,10),{style:{}}):el(t)
+ q.ctx.postcard();let post=q.nodes.extra.children[0]
+ let night=post.toBuffer('image/jpeg',96);fs.writeFileSync('night.jpg',night);post.onclick()
+ let dawn=post.toBuffer('image/jpeg',96);assert(!night.equals(dawn));fs.writeFileSync('dawn.jpg',dawn)
+ q.nodes.opts.children[1].click();assert(post.hidden);q.ctx.done()
+ for(let i of [5,9]){
+ let test=screen(i);test.ctx.journal()
+ test.nodes.extra.children.find(b=>b.textContent.includes(i===5?'合照的背面':'两班渡船')).click()
+ assert(test.nodes.prose.textContent.includes(i===5?'爪印':'船票'))
+ }
+ box.ctx.home();assert(box.nodes.read.textContent.includes('潮印铺'));box.ctx.backup()
+ let pack=JSON.parse(await box.ctx.saved.text()),legacy=JSON.parse(JSON.stringify(pack));delete legacy.chapters.tidepress;legacy.resume=11
+ shelf.setItem('tidepress','{}')
+ await restore(pack);assert.equal(box.ctx.memory().prints.length,6)
+ await restore(legacy);assert.equal(box.ctx.memory().prints.length,6)
+ box.ctx.transfer();box.nodes.insert.children.find(b=>b.textContent.includes('找回')).click();box.nodes.buttons.children[1].click();assert.equal(box.js('vault.resume'),12)
+ let bad=JSON.parse(pack.chapters.tidepress);bad.boards[0][0]=24;pack.chapters.tidepress=JSON.stringify(bad)
+ box.ctx.transfer();let f=box.nodes.insert.children[0];f.files=[new Blob([JSON.stringify(pack)])];await f.onchange();assert(box.nodes.insert.children.at(-1).textContent.includes('未能辨认'))
+ let total=0
+ for(let i=0;i<6;i++){
+ let p=plans[i],seen=0
+ function walk(a){
+ let j=a.length
+ if(j<p.masks.length){walk(a.concat(-1));p.masks[j].forEach((v,k)=>{if(v)walk(a.concat(k))});return}
+ total++
+ let v=0
+ a.forEach((k,d)=>{if(k!==-1)p.parts[d].forEach(([dx,dy])=>{v^=1<<(k+dx+dy*5)})})
+ assert.equal(v,p.ink(a))
+ if(!a.includes(-1)&&v===p.target){seen++;assert(p.ways.some(w=>w.join()===a.join()));return}
+ }
+ walk([]);assert.equal(seen,p.ways.length)
+ }
+ console.log('Enumerated legal boards including partial layouts',total)
+ let desktop=screen(13,480,740)
+ desktop.js('done();enter(3);frame(40);reset();stamp(7);frame(120)')
+ fs.writeFileSync('tall.png',desktop.stage.toBuffer('image/png'))
+ desktop.nodes.world.onkeydown({key:'3',preventDefault:noop});assert.equal(desktop.js('sel'),2)
+ desktop.nodes.world.onkeydown({key:'ArrowRight',preventDefault:noop});assert.equal(desktop.js('pin'),13)
+ const pointer={pointerId:2,clientX:205,clientY:290}
+ desktop.nodes.world.onpointerdown(pointer);desktop.ctx.holdStory(true);desktop.nodes.world.onpointerup(pointer)
+ assert.equal(desktop.js('B()[2]'),-1);desktop.ctx.holdStory(false)
+ desktop.nodes.world.onpointerdown(pointer);desktop.nodes.world.onpointercancel();assert.equal(desktop.js('hand'),null)
+ console.log('Six prints, seven solutions, tap, drag, undo, recovery, two journals, v1.3, v1.4, rollback and invalid anchor OK')
+}
+{
+ box.ctx.home();box.nodes.radio.click();assert.equal(box.js('active'),13)
+ const q=screen(14,390,490),rx=q.js
+ q.ctx.URL.revokeObjectURL=noop
+ rx('done();frame(50)')
+ const hit=(n,k)=>q.js('(()=>{let {x,y,dx,h}=measure();return [x+27+dx*('+k+'+.5),y+h*('+n+'+.5)]})()')
+ q.ctx.record();const audioFile=Buffer.from(await q.ctx.saved.arrayBuffer())
+ fs.writeFileSync('demo.wav',audioFile);assert.equal(audioFile.length,44+16000*48)
+ assert.equal(audioFile.toString('ascii',0,4),'RIFF')
+ rx('done()')
+ let sounds=[],nStop=0
+ class Sound{
+ constructor(){this.currentTime=0;this.state='suspended'}
+ resume(){this.state='running';return Promise.resolve()}
+ suspend(){this.state='suspended';return Promise.resolve()}
+ createBuffer(c,n,r){return{getChannelData:()=>new Float32Array(n)}}
+ createBufferSource(){return{start:u=>sounds.push(u),connect:noop,stop:()=>nStop++}}
+ close(){this.state='closed'}
+ }
+ q.ctx.AudioContext=Sound
+ q.nodes.sound.click();assert(sounds.length>=2);rx('audio.currentTime=.17;frame(100)')
+ fs.writeFileSync('radio.png',q.stage.toBuffer('image/png'))
+ q.ctx.holdStory(true);assert.equal(rx('audio.state'),'suspended')
+ q.ctx.holdStory(false);assert.equal(rx('audio.state'),'running')
+ rx('audio.currentTime=1.01;frame(150)');assert(sounds.some(v=>Math.abs(v-1.055)<.001))
+ q.nodes.sound.click();assert(nStop>0)
+ rx('selectChannel(1)')
+ q.tap(...hit(0,0),hit(0,7));assert.equal(rx('lanes()[0]'),255)
+ q.ctx.undo();assert.equal(rx('lanes()[0]'),0)
+ q.tap(...hit(0,0));let p=screen(14,310,215);p.ctx.frame(90);assert.equal(p.js('lanes()[0]'),1)
+ fs.writeFileSync('mini.png',p.stage.toBuffer('image/png'))
+ for(let j=1;j<8;j++)q.tap(...hit(j%2,j))
+ assert(rx('ready()'));q.nodes.acts.children[2].click();assert(q.nodes.prose.textContent.includes('守灯人'))
+ rx('selectChannel(2)')
+ for(let j of [0,1,2,4,5,6])q.tap(...hit(j%4,j))
+ assert(rx('ready()'));rx('selectChannel(3)')
+ for(let j=0;j<12&&!rx('ready()');j++)rx('hint();hint()')
+ assert(rx('ready()'));assert.equal(shelf.memory().radioLetters.length,3)
+ rx('frame(220);record()');q.nodes.opts.children[0].click()
+ assert.equal(shelf.memory().radioScore.length,8);assert.equal(box.ctx.connections().length,9)
+ box.ctx.exchange();box.nodes.insert.children.find(b=>b.textContent.includes('潮间电台')).click()
+ box.nodes.buttons.children[0].click();assert.equal(box.js('active'),7)
+ let rain15=screen(8);rain15.ctx.journal()
+ rain15.nodes.extra.children.find(b=>b.textContent.includes('寄来的八拍')).click();assert.equal(rain15.js('s.score.join()'),shelf.memory().radioScore.join())
+ let bird15=screen(7);bird15.ctx.journal();bird15.nodes.extra.children.find(b=>b.textContent.includes('电台回邮')).click();assert(bird15.nodes.prose.textContent.includes('晚安'))
+ rx('done();selectChannel(0);chooseSong()')
+ q.nodes.extra.children[0].click()
+ let kb=q.nodes.extra.children[0]
+ assert.equal(kb.children.length,48)
+ kb.children[0].click();kb.children[1].click()
+ q.nodes.opts.children[0].click()
+ assert.equal(rx('s.source'),6);assert.equal(rx('s.notes[0]'),5)
+ assert.equal(rx('s.notes[1]'),5);assert(rx('lanes()[0]&2'))
+ rx('chooseSong()')
+ q.nodes.extra.children.find(b=>b.textContent.includes('海港调')).click()
+ assert.equal(rx('s.source'),0);rx('chooseSong()')
+ q.nodes.extra.children.find(b=>b.textContent.includes('取回我的铃声')).click()
+ assert.equal(rx('s.source'),6)
+ for(let speed of [96,150,120]){
+ rx('chooseSong()');q.nodes.extra.children.find(b=>b.textContent.startsWith(speed+' BPM')).click()
+ let file=Buffer.from(await q.ctx.encode().arrayBuffer());assert.equal(file.length,44+32*(60000/speed)*48)
+ }
+ rx('selectChannel(2);frame(260)')
+ q.nodes.world.onkeydown({key:'2',preventDefault:noop});q.nodes.world.onkeydown({key:' ',preventDefault:noop})
+ assert.equal(rx('lanes()[1]'),35)
+ q.ctx.undo();assert(rx('ready()'))
+ rx('selectChannel(0);frame(320)')
+ let keepBit=rx('lanes()[1]')
+ const [x1,y1]=hit(0,0),[x2,y2]=hit(1,7)
+ q.tap(x1,y1,[x2,y2]);assert.equal(rx('lanes()[1]'),keepBit)
+ q.ctx.undo()
+ console.log('Pitch editor, 3 tempos, saved melody, keyboard and locked row OK')
+ box.ctx.home();box.nodes.radio.click();box.ctx.home();assert(box.nodes.read.textContent.includes('潮间电台'))
+ box.ctx.backup();let keep=JSON.parse(await box.ctx.saved.text())
+ await restore(keep);assert.equal(shelf.memory().radioLetters.length,3)
+ let old=JSON.parse(JSON.stringify(keep));delete old.chapters.tidalradio;old.resume=12
+ await restore(old);assert.equal(shelf.memory().radioLetters.length,3)
+ let a=JSON.parse(keep.chapters.tidalradio);a.patterns[0][1]=256;keep.chapters.tidalradio=JSON.stringify(a)
+ box.ctx.transfer();let f=box.nodes.insert.children[0];f.files=[new Blob([JSON.stringify(keep)])];await f.onchange();assert(box.nodes.insert.children.at(-1).textContent.includes('未能辨认'))
+ assert.equal(shelf.memory().radioLetters.length,3)
+ console.log('Radio: three puzzles, 9 lines, letters, simulated audio scheduling, WAV, navigation, legacy save + bad mask OK')
+}
+
+{
+ const bak=JSON.parse(read('backup14.json'));await restore(bak)
+ assert.equal(box.ctx.memory().prints.length,2);assert.equal(box.ctx.memory().ferries.length,1);assert.equal(box.ctx.memory().radioLetters.length,3)
+ assert.equal(box.js('vault.resume'),12)
+ let current07=store['shichao.complete.07'];delete store['shichao.complete.07'];store['shichao.complete.06']=read('local14.json')
+ let boot=screen(0);assert.equal(boot.ctx.memory().prints.join(),'0,5');assert.equal(boot.js('vault.resume'),12)
+ assert.equal(store['shichao.complete.06'],read('local14.json'));store['shichao.complete.07']=current07
+ const routes=boot.ctx.connections()
+ for(let r of routes){
+ boot.ctx.wire(r,true);assert.equal(boot.nodes.text.textContent,r.done?r.found:r.how)
+ let n=r.done?r.to:r.from
+ boot.nodes.buttons.children[0].click();assert.equal(boot.js('active'),n);boot.ctx.home()
+ }
+ console.log('v1.4 original exporter, old local key, 9 source routes, no loss of broadcast progress OK')
+}
+})().catch(e=>{console.error(e);process.exit(1)})

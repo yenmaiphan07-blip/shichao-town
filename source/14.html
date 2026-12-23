@@ -1,0 +1,462 @@
+<!doctype html><html lang=zh-CN><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>拾潮镇</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--gold:#f1d08f;--line:#ebdba05c;--white:#fff2cc;--muted:#acd1d1;--bg:#051b26;color-scheme:dark}
+body{background:radial-gradient(ellipse at 50% 25%,#154453,#031321 78%);margin:0;color:var(--white);font:16px/1.78 'Songti SC','STSong','Noto Serif CJK SC',serif;overscroll-behavior:none}
+[hidden]{display:none!important}
+main{margin:auto;position:relative;isolation:isolate;width:min(100%,75vh,620px);height:100vh;height:100dvh;min-height:525px;display:flex;flex-direction:column;background:#041923;box-shadow:0 0 85px #03111d95;overflow:hidden}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden}
+#world{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+button,input,textarea{font:inherit;touch-action:manipulation}
+button{min-height:43px;border:1px solid var(--line);background:#0b2939ee;padding:8px 13px;color:inherit;font-size:14px;letter-spacing:1px;line-height:1.35;cursor:pointer;border-radius:6px}button:hover{border-color:var(--gold)}button:active{filter:brightness(1.25)}button:disabled{opacity:.5}
+button.gold{background:linear-gradient(135deg,#ffe7ad,#e5b466);color:#07222e;font-weight:bold}
+header{position:absolute;top:0;left:0;width:100%;padding:14px 16px 36px;background:linear-gradient(#031525bb,transparent);pointer-events:none;display:flex;justify-content:space-between;align-items:flex-start}
+header nav{pointer-events:auto;display:flex;gap:6px}header button{font-size:13px;border-radius:26px;min-width:40px;padding:7px 11px;background:#011824b5}
+#where{letter-spacing:2px;font-size:19px;line-height:1.52;text-shadow:0 1px 7px #02121a}
+small,#where span{display:block;color:var(--muted);font:12px/1.68 system-ui,sans-serif;letter-spacing:1px}
+#where span,#over{color:var(--gold);font-size:11px;letter-spacing:2px}
+#toast{position:absolute;bottom:4%;width:max-content;max-width:94%;padding:5px 14px;left:50%;transform:translateX(-50%);text-align:center;font-size:14px;background:#021c2ce6;pointer-events:none;border:1px solid var(--line);border-radius:16px;transition:opacity .24s;opacity:0}
+footer{width:100%;text-align:center;flex:none;padding:13px 17px max(17px,env(safe-area-inset-bottom));color:#f8ebd1;background:linear-gradient(#0c2b37,#061b29);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+#story{line-height:1.75;font-size:15px;white-space:pre-line}#sub{letter-spacing:.45px}
+.row,#acts,#opts{display:flex;align-items:center;gap:7px;flex-wrap:wrap;width:100%;justify-content:center}
+.row button,#acts button,#opts button{flex:auto}
+input[type=range]{margin:0;min-width:60px;flex:1;height:34px;accent-color:var(--gold);cursor:pointer}
+.slider{display:flex;align-items:center;gap:13px;justify-content:space-between;font-size:12px;letter-spacing:1px;color:#d6e8dc}
+#veil{background:#020d1ac9;position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;z-index:6;backdrop-filter:blur(5px)}
+article{position:relative;border:1px solid #edce8f94;background:linear-gradient(150deg,#123a45,#061828);border-radius:6px;box-shadow:inset 0 0 0 4px #061625,inset 0 0 0 5px #e2be783f,0 15px 56px #0009;width:min(100%,495px);max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding:26px clamp(21px,4vw,32px) 25px}
+h2{font-size:24px;letter-spacing:2px;font-weight:400;line-height:1.5;margin:8px 0 12px}#prose{font-size:15px;line-height:1.94;color:#f6ebd3;margin:3px 0 14px;white-space:pre-line;overflow-wrap:anywhere}
+#close{font:26px Georgia;border:0;position:absolute;right:9px;top:9px;background:transparent;padding:6px 9px;color:var(--muted)}
+#extra canvas,#extra img{display:block;max-width:100%;height:auto;border-radius:4px;margin:0 auto 12px;touch-action:none}
+#extra button{display:block;width:100%;margin-bottom:7px;text-align:left}#extra small{margin:8px 0 12px;white-space:pre-line}
+#extra textarea,#extra input{border:1px solid var(--line);background:#051a25;width:100%;padding:9px 12px;border-radius:6px;margin:6px auto 14px;font-size:16px;color:inherit}
+@media(max-height:560px){body{overflow:auto}main{width:min(100%,490px)}footer{gap:5px;padding:9px 12px}#story{font-size:14px}.row button,#acts button{padding:5px 10px;min-height:38px}header{padding:7px 10px 24px}article{padding:14px 21px}#extra canvas{max-height:48vh;object-fit:contain}}
+@media(max-width:355px){header button{min-width:36px;padding:6px 8px}#where{font-size:16px}#story{font-size:14px}footer{padding:10px}#acts button{padding:8px 10px}}
+
+@media (orientation:landscape) and (min-width:550px) and (max-height:510px){
+ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(235px,38%,345px);min-height:265px;width:min(100%,970px)}
+ #stage{height:100%;min-width:0}footer{justify-content:safe center;align-self:stretch;overflow-y:auto;padding:10px 12px;border-left:1px solid var(--line);border-top:0}
+ header{padding:6px 8px 8px}#where{font-size:15px}#where span{font-size:10px}header button{padding:4px 8px;font-size:12px}
+ #story{font-size:14px;line-height:1.56}#acts button{min-height:39px;padding:4px 7px;font-size:13px}
+}
+
+main{width:min(100%,720px);min-height:430px}
+header{position:static;grid-row:1;padding:7px 14px;background:#061c2a;align-items:center}
+#where{font-size:17px;line-height:1.4}
+#where span{font-size:11px}
+#stage{display:flex;flex-direction:column-reverse}
+#world{position:relative;inset:auto;height:0;flex:1;min-height:0}
+footer{gap:5px;padding:8px 12px max(10px,env(safe-area-inset-bottom))}
+#story{font-size:14px;line-height:1.55;min-height:1.6em;display:flex;align-items:center;justify-content:center}
+#acts button{min-height:41px;font-size:14px;padding:6px 9px}
+#sub{font-size:11px}
+@media(orientation:landscape) and (min-width:550px) and (max-height:510px){
+ main{width:min(100%,880px);min-height:270px;grid-template-columns:1fr 1fr}
+ #stage{display:block;height:100%}
+ #world{height:100%}
+ header{position:fixed;top:0;right:0;left:50%;width:auto;z-index:2;padding:6px 9px}
+ footer{padding-top:57px}
+}
+#acts{gap:5px}#acts button{padding:6px 8px;min-width:52px}
+@media(max-width:350px){#acts button{font-size:13px;padding:5px 6px}}
+#extra .keyboard{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;margin:8px -8px}
+#extra .keyboard button{margin:0;padding:0;min-width:0;text-align:center;font-size:14px;min-height:40px}
+#extra .keyboard span{font-size:12px;color:#c8e0d8;text-align:center}
+#where{font-size:16px}#where span{letter-spacing:1px}
+#sound{min-width:63px}header button{padding:6px 8px}
+#story{min-height:3.1em}#acts button{min-height:43px}
+.tape{display:block;text-align:center;padding:12px 6px;color:#ffdf90;border:1px solid #cba777;border-radius:6px;margin:10px auto}
+@media(max-height:390px){#story{min-height:1.5em}}
+</style></head>
+<body><main><div id="stage"><canvas id="world" aria-label="拾潮镇"></canvas><header><div id="where"></div><nav><button id="sound" aria-label="开关声音">♫</button><button id="book">手记</button></nav></header><div id="toast" role="status"></div></div>
+<footer><div id="story"></div><div id="controls" hidden></div><div id="acts"></div><small id="sub"></small></footer></main>
+<div id="veil" hidden><article role="dialog" aria-modal="true" aria-labelledby="title"><button id="close" aria-label="合上">×</button><small id="over"></small><h2 id="title"></h2><div id="prose"></div><div id="extra"></div><div id="opts"></div></article></div>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),{sin,cos,PI,abs,min,max,round,floor,ceil,sqrt,hypot,atan2}=Math,tau=2*PI
+const clamp=(v,a=0,b=1)=>max(a,min(b,v)),mix=(a,b,t)=>a+(b-a)*t,fract=v=>v-floor(v),rnd=x=>fract(sin(x*234.24+43.7)*3642.82)
+const library=parent.shelf,mem=library.memory(),can=$('world'),g=can.getContext('2d'),veil=$('veil'),extra=$('extra'),ctrl=$('controls')
+let painted=false,W=400,H=520,D=1,t=0,anim=0,glints=[],timer=0,audio=null,playing=false,soundTick=0,nextTone=0,popupID=0,miniDraw=null,lastPaint=0
+function el(p,tag,value,cls){let o=document.createElement(tag);if(cls)o.className=cls;if(value!==undefined)o.textContent=value;p.append(o);return o}
+function btn(p,n,f,c){let o=el(p,'button',n,c);o.onclick=f;return o}
+function opts(p,arr){p.replaceChildren();for(let [n,f,c] of arr)btn(p,n,f,c??(p.children.length?'':'gold'))}
+function ui(s,h,a=[]){$('story').textContent=s;$('sub').textContent=h;$('sub').hidden=!h;opts($('acts'),a);$('acts').hidden=!a.length}
+function head(v,n){$('where').replaceChildren();el($('where'),'span',v);el($('where'),'div',n)}
+function done(){veil.hidden=true;popupID++;miniDraw=null;if(extra.querySelector('iframe'))extra.replaceChildren()}
+function pop(k,h,s,a=[['收好',done]]){
+ popupID++;miniDraw=null;veil.hidden=false;$('over').textContent=k;$('title').textContent=h;$('prose').textContent=s;extra.replaceChildren();opts($('opts'),a);veil.querySelector('article').scrollTop=0
+}
+function toast(x,d=2.5){$('toast').textContent=x;$('toast').style.opacity=1;timer=t+d}
+function add(a,x){if(!a.includes(x))a.push(x)}
+function save(){library.setItem(K,JSON.stringify(s))}
+function get(k){return JSON.parse(library.getItem(k)||'null')}
+function pointer(e,canvas=can){let b=canvas.getBoundingClientRect();return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]}
+function frame(ms){
+ anim=requestAnimationFrame(frame);if(storyHeld||document.hidden||ms-lastPaint<28)return
+ let dt=lastPaint?min(.08,(ms-lastPaint)*.001):.016;lastPaint=ms;t+=dt;soundtrack()
+ if(timer>0&&timer<=t){$('toast').style.opacity=0;timer=0}
+ if(painted&&!veil.hidden){if(miniDraw)miniDraw(dt);return}
+ W=can.clientWidth;H=can.clientHeight;if(!W||!H)return
+ D=min(2,window.devicePixelRatio||1)
+ if(can.width!==round(W*D)||can.height!==round(H*D)){can.width=round(W*D);can.height=round(H*D)}
+ g.setTransform(D,0,0,D,0,0);g.lineCap='round';g.lineJoin='round';draw(dt);painted=true
+}
+function start(){save();$('sound').onclick=music;$('book').onclick=journal;$('close').onclick=done;anim=requestAnimationFrame(frame)}
+window.beforeLeave=()=>{save();dropURL();stopNotes();cancelAnimationFrame(anim);audio?.close()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')done()})
+let storyHeld=false
+function syncStory(){
+ lastPaint=0
+ if(audio&&playing){
+ let action=(document.hidden||storyHeld)?'suspend':'resume'
+ if(audio.state!=='closed')audio[action]().catch(()=>{})
+ }
+}
+window.holdStory=value=>{if(value)release();storyHeld=value;syncStory()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)release();syncStory()})
+
+const gold='#ffdc8a',pale='#fff0c2',dark='#061a27',aqua='#88e7de'
+function rect(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function disk(g,x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,tau);g.fill()}
+function oval(g,x,y,w,h,c,a=0){g.beginPath();g.ellipse(x,y,w,h,a,0,tau);g.fillStyle=c;g.fill()}
+function stroke(g,x,y,X,Y,c,w=1){g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.strokeStyle=c;g.lineWidth=w;g.stroke()}
+function ring(g,x,y,r,c,w=1,start=0,end=tau){g.beginPath();g.arc(x,y,r,start,end);g.strokeStyle=c;g.lineWidth=w;g.stroke()}
+function path(g,points,c){g.beginPath();g.moveTo(...points[0]);for(let p of points.slice(1)){if(p.length===2)g.lineTo(...p);else if(p.length===4)g.quadraticCurveTo(...p);else g.bezierCurveTo(...p)}g.closePath();g.fillStyle=c;g.fill()}
+function text(g,x,y,v,sz=13,c=pale,align='center'){g.fillStyle=c;g.font=sz+'px "Songti SC","Noto Serif CJK SC",serif';g.textAlign=align;g.textBaseline='middle';g.fillText(v,x,y)}
+function grad(g,y,h,a,b){let v=g.createLinearGradient(0,y,0,h);v.addColorStop(0,a);v.addColorStop(1,b);return v}
+function lit(g,x,y,r,c){let v=g.createRadialGradient(x,y,0,x,y,r);v.addColorStop(0,c);v.addColorStop(1,'rgba(0,0,0,0)');rect(g,x-r,y-r,r*2,r*2,v)}
+function star(g,x,y,s,c){path(g,[[x-s,y],[x-s*.14,y-s*.16],[x,y-s*1.5],[x+s*.14,y-s*.16],[x+s,y],[x+s*.17,y+s*.12],[x,y+s*1.5],[x-s*.17,y+s*.12]],c)}
+function spark(x,y,n=14,c=gold){for(let i=0;i<n;i++)glints.push({x,y,dx:(Math.random()-.5)*150,dy:-Math.random()*190,l:1,c})}
+function stars(g,w,h,n=72,z=t){for(let i=0;i<n;i++){let r=.72+sin(z*1.8+i)*.46;if(i%10===0)star(g,w*rnd(i),h*rnd(i+110),2*r,pale);else disk(g,w*rnd(i),h*rnd(i+110),r,'#ffffdfaa')}}
+function fish(g,x,y,s,z,c=gold){g.save();g.translate(x,y);g.scale(s,s);g.rotate(.13*sin(3*z));let h=6+2*sin(z*9)
+ path(g,[[-8,0],[-17,-h],[-14,0],[-17,h]],c);path(g,[[-11,0],[0,-12,13,0],[0,11,-11,0]],c);disk(g,6,-1,1.3,dark);stroke(g,-4,-2,-4,2,'#a65937',1.4);g.restore()}
+function boat(g,x,y,s,c='#f6e9c1'){g.save();g.translate(x,y);g.rotate(.09*sin(2*t+x));g.scale(s,s);path(g,[[-23,-9],[-6,-5],[0,-18],[9,-5],[23,-9],[13,2],[-12,2]],c);path(g,[[-21,-8],[9,-2],[-11,1]],'#bf7e53');path(g,[[0,-18],[-2,-5],[9,-5]],'#e1ba81');g.restore()}
+function whale(g,x,y,k,z){
+ g.save();g.translate(x,y);g.scale(k,k);g.rotate(.08*sin(z))
+ let h=12*sin(z*2),c=grad(g,-50,24,'#d2fffaed','#266586ee')
+ g.beginPath();g.moveTo(-95,2);g.bezierCurveTo(-105,-44,-19,-48,74,h-8);g.quadraticCurveTo(99,h-1,121,h-25);g.quadraticCurveTo(123,h-9,108,h);g.quadraticCurveTo(122,h+5,126,h+23);g.quadraticCurveTo(95,h+5,74,h+5);g.bezierCurveTo(22,10,-36,57,-91,12);g.closePath();g.fillStyle=c;g.fill();g.lineWidth=1;g.strokeStyle=pale;g.stroke()
+ for(let i=0;i<7;i++){g.beginPath();g.moveTo(-91,6+i);g.quadraticCurveTo(-52,7+i*5,-12,11+i);g.lineWidth=.8;g.strokeStyle='#d7edda9e';g.stroke()}
+ path(g,[[-44,6],[-15,10,17,49+sin(z*2)*8],[0,45,-26,35,-44,6]],'#75b6bf')
+ disk(g,-65,-1,3,dark);disk(g,-66,-2,1,pale);for(let i=0;i<18;i++)star(g,-69+i*6,-13+6*sin(i*2.8),rnd(i)*2.3,pale);g.restore()
+}
+function cat(g,x,y,scale,face,v,phase,inAir,white,doze,z){
+ g.save();g.translate(x,y);g.scale(scale*face,scale);g.lineCap='round';g.lineJoin='round'
+ let c=white==='gray'?'#989696':white?'#fff1ce':'#091422',shade=white?'#cea779':'#060c18',rim=white?'#f9ecc5':'#526476',bob=sin(phase*2)*2.4*v+1.1*sin(z*3)+(doze?4:0),swing=sin(z*3.2)*4
+ let hip=-22+bob,head=-36+bob+3*sin(z*1.9)*(!v)
+ g.beginPath();g.moveTo(-17,hip);g.bezierCurveTo(-45,hip+1,-30,-60+swing+v*34,-48+4*sin(z*2),-45+swing+v*28);g.strokeStyle=rim;g.lineWidth=8;g.stroke();g.strokeStyle=c;g.lineWidth=6.6;g.stroke()
+ for(let b=0;b<2;b++)for(let l=-1;l<2;l+=2){let u=phase+PI*(b+(l===1?1:0)),dx=inAir?l*11:sin(u)*10*v,dy=inAir?-10:-max(0,cos(u))*9*v
+ let px=12*l;g.beginPath();g.moveTo(px,hip);g.quadraticCurveTo(px+l*3+dx*.45,hip+11,px+dx,dy-3);g.lineWidth=7;g.strokeStyle=b?c:shade;g.stroke();oval(g,px+dx+2,dy-3,5,3,b?c:shade)}
+ oval(g,-2,hip,23,12,c);oval(g,-13,hip,11,12,c);oval(g,13,hip-4,10,13,c)
+ if(!white){let u=sin(z*6)*3;path(g,[[11,hip-10],[-6,hip-14,-19,hip-4+u,-34-v*14,hip-13+u*2],[-29-v*14,hip-4+u],[-32-v*14,hip+u],[-5,hip+3,5,hip-12,13,hip-4]],'#cf3927');stroke(g,9,hip-5,20,hip-3,'#e8492a',6)}
+ g.save();g.translate(16,head);g.rotate(doze?.29:inAir?-.18:.06*sin(z*2))
+ path(g,[[-13,-3],[-13,-19],[-3,-11],[5,-12],[13,-19],[14,1]],c)
+ path(g,[[-11,-15],[-10,-8],[-6,-10]],'#ac6655');path(g,[[11,-15],[7,-10],[11,-8]],'#ac6655')
+ oval(g,1,0,14,12,c);let blink=doze||z%4.4<.12
+ for(let q of [-2,10]){if(blink){stroke(g,q-2,1,q+1,-.4,white?dark:gold,1.2)}else{oval(g,q,0,2.25,3.2,white?'#1b4047':gold);oval(g,q+.7,0,.68,2.8,white?'#081c29':'#302012');disk(g,q-.5,-1,.66,pale)}}
+ disk(g,5,4,1.2,'#df9374');for(let l of [-1,1])for(let n=-1;n<=1;n++)stroke(g,5+7*l,5+n,5+16*l,5+n*3,white?'#8c7c68':'#baa785',.65);g.restore()
+ if(white){stroke(g,10,hip-5,22,hip-5,'#a53424',3);ring(g,18,hip,2.6,'#aa7328',1.8);stroke(g,18,hip+2,18,hip+8,'#ae7320',2);stroke(g,18,hip+7,21,hip+7,'#ae7320',2)}
+ else{let ty=hip+2;lit(g,17,ty,21,'#ffb53cac');disk(g,17,ty,3.5,gold);disk(g,16,ty-1,1,pale)}
+ g.restore()
+}
+function tram(g,x,y,s,z,wh=0){
+ g.save();g.translate(x,y);g.scale(s,s)
+ for(let k=0;k<4;k++){let x=-93+k*56;disk(g,x,-6,12,'#020c15');ring(g,x,-6,9,'#aa814b',2);stroke(g,x-9*cos(z*12),-6-9*sin(z*12),x+9*cos(z*12),-6+9*sin(z*12),'#cba168',2)}
+ g.translate(0,sin(z*15)*.8)
+ rect(g,-121,-98,233,79,'#121c24');rect(g,-120,-94,228,77,'#17434a');rect(g,-124,-100,234,6,'#9a673b')
+ path(g,[[-131,-99],[-129,-116,-100,-117],[86,-117],[112,-117,118,-99]],'#0f2936');stroke(g,-123,-101,111,-101,gold,2)
+ for(let l of [-92,-54,-16,22,60,91]){let w=l>62?18:30;rect(g,l-15,-88,w,39,'#db9b52');rect(g,l-13,-86,w-4,35,grad(g,-84,-53,'#ffdd8b','#bf652b'));stroke(g,l-15,-77,l+w-15,-77,'#825133',2);lit(g,l,-69,30,'#ffd56f55');if(l===22||l===-54){disk(g,l-4,-60,6,dark);path(g,[[l-12,-50],[l-4,-63],[l+7,-50]],dark)}}
+ for(let off of [-44,-22])stroke(g,-119,off,106,off,'#edb967',1.6)
+ for(let l of [-115,72,103])stroke(g,l,-94,l,-20,'#a87b49',2)
+ text(g,-9,-33,'拾　潮　✦　環　線',10,gold)
+ rect(g,110,-45,6,15,gold);lit(g,115,-39,64,'#ffc75da0')
+ path(g,[[114,-41],[290,-92],[290,-8]],'#ffdd881f')
+ if(wh>0)for(let i=0;i<7;i++){let h=(.95-wh)+i*.1;disk(g,44-h*48,-110-50*h,3+7*h,'#ffffdf5c')}
+ g.restore()
+}
+
+function lightdust(dt){
+ for(let a of glints){a.x+=a.dx*dt;a.y+=a.dy*dt;a.dy+=220*dt;a.l-=dt;g.globalAlpha=clamp(a.l*1.6);star(g,a.x,a.y,2*a.l,a.c)}
+ g.globalAlpha=1; glints=glints.filter(a=>a.l>0)
+}
+const K='tidalradio',preset=[1,3,4,5,3,2,4,1],s=get(K)||{channel:0,patterns:[[181,17,68],[0,0,0],[0,0,0],[0,0,0]],source:0,notes:preset.slice(),custom:[],customMask:0,posted:[],heard:[],speed:500,seen:false}
+const titles=['自由合奏','守灯人的铃','隔街应门','第八拍靠岸'],cats=['白猫','黑猫','灰猫'],inks=['#ffdf91','#70e2d2','#ff967a'],keys=['铃','弦','鼓']
+const riddles=['点亮格子，编一段自己的广播。','白猫敲单数拍，黑猫弹双数拍，灰猫休息。','前四拍依次是铃、弦、鼓、空。后四拍照着来。','第 1、8 拍三只一起。中间六拍依次是铃弦鼓、鼓弦铃。']
+const targets=[null,[85,170,0],[17,34,68],[195,165,153]]
+const tracks=['海港调','风铃林','钟楼合奏','温室花曲','星孔车票','回家收据','我的铃声']
+const lanes=()=>s.patterns[s.channel],goal=()=>targets[s.channel],ready=()=>!!goal()&&lanes().every((r,i)=>r===goal()[i]),litAt=(r,j)=>!!(lanes()[r]&(1<<j))
+let grip=null,selected=0,paint=false,previous=-1,focusCell=-1,cue=-1,edits=[],startAt=0,phaseBeat=-1,stepNo=0,stampTime=-2,touched=-1,downloadURL=null
+const rate=24000,bank=new Map(),notesHz=[0,293.665,329.628,369.994,440,493.883]
+function sample(r,n){
+ let key=r*10+n
+ if(bank.has(key))return bank.get(key)
+ let a=new Float32Array(round(rate*[1.72,1.43,.36][r])),f=notesHz[n],seed=307
+ for(let i=0;i<a.length;i++){
+ let u=i/rate,w=u*tau*f,y=0
+ if(r===0)y=.245*(sin(w)+.30*sin(2.006*w)*Math.exp(-4*u)+.19*sin(3.99*w)*Math.exp(-6*u))*Math.exp(-3.4*u)
+ if(r===1)y=.245*(sin(w*.5)+.27*sin(w*1.002)+.26*sin(w*.25))*Math.exp(-3.2*u)
+ if(r===2){
+ seed=(Math.imul(seed,1664525)+1013904223)>>>0
+ y=.31*sin(tau*((n===1?88:163)*u+2.1*(1-Math.exp(-45*u))))*Math.exp(-17*u)+.13*(seed/2147483648-1)*Math.exp(-54*u)
+ }
+ a[i]=y*min(1,u*(r===2?1250:210),(a.length-i)/360)
+ }
+ bank.set(key,a);return a
+}
+function pitch(r,j){return r===2?(j%4===0?1:2):r===1?[1,1,3,3,4,4,2,2][j]:s.notes[j]||preset[j]}
+function events(j,emit){for(let r=0;r<3;r++)if(litAt(r,j))emit(r,pitch(r,j))}
+function encode(){
+ let stride=round(rate*s.speed/1000),length=stride*32,pcm=new Float32Array(length)
+ for(let beat=0;beat<32;beat++)events(beat%8,(r,n)=>{
+ let a=sample(r,n)
+ for(let i=0,k=beat*stride;i<a.length;i++,k++)pcm[k%length]+=a[i]
+ })
+ const bytes=new ArrayBuffer(44+2*length),v=new DataView(bytes)
+ function word(i,u){v.setUint16(i,u,true)}
+ function big(i,u){v.setUint32(i,u,true)}
+ function str(i,t){for(let e of t)v.setUint8(i++,e.charCodeAt(0))}
+ str(0,'RIFF');big(4,bytes.byteLength-8);str(8,'WAVEfmt ');big(16,16);word(20,1);word(22,1);big(24,rate);big(28,rate*2);word(32,2);word(34,16);str(36,'data');big(40,2*length)
+ for(let j=0;j<length;j++)v.setInt16(44+2*j,round(32760*clamp(pcm[j],-.99,.99)*min(1,j/144,(length-1-j)/960)),true)
+ return new Blob([bytes],{type:'audio/wav'})
+}
+const activeSounds=new Set(),buffers=new Map()
+function strike(r,n,at){
+ if(!audio||!playing||document.hidden||storyHeld)return
+ let a=sample(r,n),b=buffers.get(a)
+ if(!b){b=audio.createBuffer(1,a.length,rate);b.getChannelData(0).set(a);buffers.set(a,b)}
+ let src=audio.createBufferSource();src.buffer=b;src.connect(audio.destination);src.onended=()=>activeSounds.delete(src);activeSounds.add(src);src.start(at)
+}
+function stopNotes(){for(let src of activeSounds)try{src.stop()}catch{}activeSounds.clear()}
+function restart(){stopNotes();startAt=audio?audio.currentTime+.055:0;stepNo=0;phaseBeat=-1}
+function music(){
+ if(playing){playing=false;stopNotes();audio.suspend().catch(()=>{});$('sound').textContent='▷ 试听';phaseBeat=-1;return}
+ try{
+ audio??=new(window.AudioContext||window.webkitAudioContext)()
+ audio.resume().catch(()=>{playing=false;$('sound').textContent='重试';toast('浏览器没有开启声音。仍可存为 WAV。')})
+ playing=true;restart();$('sound').textContent='Ⅱ 停止';soundtrack()
+ }catch{playing=false;toast('此处无法播放，仍可录成 WAV。')}
+}
+function soundtrack(){
+ if(!playing||storyHeld||document.hidden)return
+ let now=audio.currentTime,d=s.speed/1000
+ if(startAt+stepNo*d<now-.12)stepNo=max(0,ceil((now-startAt)/d))
+ while(startAt+stepNo*d<=now+.115){
+ let at=startAt+stepNo*d
+ events(stepNo%8,(r,n)=>strike(r,n,at));stepNo++
+ }
+ phaseBeat=now<startAt?-1:floor((now-startAt)/d)%8
+}
+function radioToRain(){return Array.from({length:8},(_,j)=>litAt(0,j)?pitch(0,j):litAt(1,j)?pitch(1,j):litAt(2,j)?1:0)}
+function release(){grip=null;previous=-1}
+function intro(){
+ pop('盐花巷屋顶　/　试播','请把收音机留在窗台','白猫用玻璃杯试音。黑猫从晾衣绳上拨出一个低音。灰猫找来空饼干盒，敲了一下。\n\n「喂，屋顶以下，听得见吗？」\n\n点右上角试听。每列一拍，三行分别是铃、弦、鼓。点格或沿一行划动，亮了就响。到「换台」接三封来信，静音也可以解。',[['开始试播',done],['接第一封',()=>selectChannel(1)]])
+}
+function update(){
+ let i=s.channel
+ head('屋顶广播　/　'+s.heard.length+' · 3',titles[i])
+ let status=ready()?'收到了。信纸从喇叭口探出一个角。':riddles[i]
+ let actions=[['换台',journal],['撤回',undo],i===0?['换曲',chooseSong]:ready()?['拆信',()=>letter(i)]:[cue<0?'提示':'代调',hint],['录音',record]]
+ ui(status,tracks[s.source]+'　·　'+round(60000/s.speed)+' BPM　·　手记可写曲、调速',actions)
+}
+function selectChannel(i){
+ release();done();s.channel=i;edits=[];focusCell=cue=touched=-1;save();update();restart()
+}
+function remember(){edits.push([lanes().slice(),s.notes.slice(),s.source]);if(edits.length>48)edits.shift()}
+function changed(){
+ cue=-1
+ if(ready()&&!s.heard.includes(s.channel-1)){add(s.heard,s.channel-1);spark(W/2,H*.38,23,gold)}
+ save();update()
+}
+function undo(){release();if(!edits.length)return toast('这次换台后还没有改动。');[s.patterns[s.channel],s.notes,s.source]=edits.pop();changed()}
+function mark(k,val){
+ let r=floor(k/8),j=k%8
+ if(litAt(r,j)===val)return
+ lanes()[r]^=1<<j;touched=k;stampTime=t
+ if(val&&playing&&phaseBeat!==j)strike(r,pitch(r,j),audio.currentTime)
+ changed()
+}
+function hint(){
+ release();if(!goal()||ready())return
+ if(cue>=0){let k=cue;remember();mark(k,!litAt(floor(k/8),k%8));return}
+ for(let k=0;k<24;k++){
+ let r=floor(k/8),j=k%8
+ if(((lanes()[r]^goal()[r])>>j)&1){
+ cue=k;update();toast(cats[r]+'第 '+(j+1)+' 拍，'+(litAt(r,j)?'熄灭':'点亮')+'。',2);return
+ }
+ }
+}
+function letter(i){
+ release()
+ let lines=[
+ '「每天亮一下，灭一下，太累了吧？」\n\n守灯人从桌下拖出一双小板凳。\n\n「早就轮班啦。我负责亮的时候，海负责黑的时候。」\n\n隔着玻璃，海冲我们眨了眨眼。',
+ '「住在'+(mem.address||'旧车站')+'对面的人，最近总比我早两拍到家。听见我掏钥匙，就敲三下暖气管。」\n\n今晚你试着敲回去。一条街的厨房依次亮了。\n\n好些年前搬走的人，也回了一声。',
+ '「船到岸的那一刻，码头上所有人一起抬手。我也挥了挥。」\n\n落款处，盐渍结成一朵小花。'+(mem.flower?'你认得，是「'+mem.flower+'」。':'')+'\n\n灰猫把信翻过来。背面是码头木板的年轮。原来这一次，写信来的是岸。'
+ ]
+ let a=[['换台',journal],['收好',done]]
+ if(s.heard.length===3)a.unshift(['去第七夜手记',()=>library.go(6)])
+ else a.unshift(['接下一封',()=>selectChannel([1,2,3].find(v=>!s.heard.includes(v-1)))])
+ pop('潮间电台　/　已收 '+s.heard.length+' · 3',titles[i],lines[i-1]+(s.heard.length===3?'\n\n第七夜手记里，风鸟还夹带了一张纸条。':''),a)
+}
+function journal(){
+ release()
+ pop('收音机　/　换台','晚间节目表','每台单独记住灯格，铃音和速度共用。数字键 1 到 3 选行，方向键移动，空格切换。每列从上到下是白猫的铃、黑猫的弦、灰猫的鼓。',[['选曲调速',chooseSong],['清本台',()=>{remember();lanes().fill(0);done();changed()}],['回去',done]])
+ titles.forEach((v,i)=>btn(extra,(i===s.channel?'◆ ':'')+v+(i&&s.heard.includes(i-1)?'　✓':''),()=>selectChannel(i)))
+ s.heard.forEach(i=>btn(extra,'重读　·　'+titles[i+1],()=>letter(i+1)))
+ if(s.heard.length===3)btn(extra,'风鸟的纸条　·　去第七夜',()=>library.go(6))
+ btn(extra,'重听开场',intro)
+}
+function piano(){
+ let draft=Array.from({length:8},(_,i)=>pitch(0,i)),cells=[],written=lanes()[0],keyboard
+ pop('白猫的八只玻璃杯','写一行铃声','每列一拍，越高音越高。点亮一格会同时打开那一拍的铃，再点就休止。只改本台的开关，铃音由所有台共用。',[['收下曲子',()=>{
+ remember();s.source=6;s.notes=draft.slice();s.custom=draft.slice();s.customMask=written
+ lanes()[0]=written;restart();done();changed()
+ }],['取消',chooseSong]])
+ keyboard=el(extra,'div',undefined,'keyboard')
+ const tones=['','宫','商','角','徵','羽']
+ function redraw(){
+ for(let {o,j,n} of cells){
+ let on=(written&(1<<j))&&draft[j]===n
+ o.textContent=on?tones[n]:'·';o.className=on?'gold':''
+ o.setAttribute('aria-pressed',on?'true':'false')
+ }
+ }
+ for(let n=5;n>=1;n--)for(let j=0;j<8;j++){
+ let o=btn(keyboard,'',()=>{
+ if(draft[j]===n&&(written&(1<<j)))written^=1<<j
+ else{
+ draft[j]=n;written|=1<<j
+ if(playing)strike(0,n,audio.currentTime)
+ }
+ redraw()
+ })
+ o.setAttribute('aria-label','第'+(j+1)+'拍 '+tones[n]);cells.push({o,j,n})
+ }
+ for(let j=0;j<8;j++)el(keyboard,'span',String(j+1))
+ redraw()
+ el(extra,'small','主画面开启试听后再来，这里按下也会发声。收下曲子会更新「我的铃声」。')
+}
+
+function chooseSong(){
+ release()
+ pop('旋钮　/　'+tracks[s.source],'把别处的声音带上来','这里换的是白猫的八个铃音。遇到原曲休止符，会用海港调补上。你的灯格不会被替换。',[['手记',journal],['合上',done]])
+ btn(extra,'自己写　·　八只玻璃杯',piano,'gold')
+ if(s.custom.length===8)btn(extra,'取回我的铃声　·　含节奏',()=>{remember();lanes()[0]=s.customMask;s.source=6;s.notes=s.custom.slice();done();restart();changed()})
+ let tunes=[preset,mem.motif.length===4?mem.motif.concat(mem.motif.slice().reverse()).map(v=>Number(v)+1):[],mem.duet.slice(0,8),mem.rain,mem.moonScore,mem.receipts.includes(3)?[2,3,4,5,4,2,1,0]:[]]
+ const places=[0,2,3,7,11,9]
+ tunes.forEach((a,i)=>{
+ if(a.length===8&&a.every(v=>Number.isInteger(v)&&v>=0&&v<=5))btn(extra,tracks[i]+'　'+a.map(v=>v||'·').join(' '),()=>{remember();s.source=i;s.notes=a.slice();save();restart();done();update()},i===s.source?'gold':'')
+ else btn(extra,'去找　'+tracks[i]+'　›',()=>library.go(places[i]))
+ })
+ el(extra,'small','广播速度')
+ for(let n of [625,500,400])btn(extra,round(60000/n)+' BPM　'+(n===s.speed?'当前':''),()=>{s.speed=n;save();restart();done();update()})
+}
+function dropURL(){if(downloadURL){URL.revokeObjectURL(downloadURL);downloadURL=null}}
+function record(){
+ if(!lanes().some(Boolean))return toast('先点亮一格，再录音。')
+ release();let v=radioToRain()
+ pop('录音带　/　'+titles[s.channel],'把今晚装进口袋','WAV 保存四遍合奏，约 '+32*s.speed/1000+' 秒。寄到温室时，每拍只取一个音，铃优先，其次是弦，只有鼓时取低音。\n\n'+v.map(k=>k||'·').join('　'),[['寄到温室',()=>{s.posted=v.slice();save();pop('投递成功','雨棚响了八下','第八夜手记里，选「潮间电台」可继续编辑。再次投递会替换上次的八拍。',[['去温室',()=>library.go(7)],['留下',done]])}],['合上',done]])
+ let a=el(extra,'a','下载合奏 WAV　↓');a.className='tape';a.download='拾潮镇_'+titles[s.channel]+'.wav'
+ try{dropURL();downloadURL=URL.createObjectURL(encode());a.href=downloadURL}catch{a.textContent='浏览器无法创建文件，仍可寄往温室。'}
+}
+let grid=null
+function measure(){
+ let w=min(W-8,556),h=min(68,max(36,H*.115),H*.205),x=(W-w)/2,y=H-3*h-9
+ return {x,y,w,h,dx:(w-27)/8}
+}
+function cell(x,y){
+ let m=measure(),j=floor((x-m.x-27)/m.dx),r=floor((y-m.y)/m.h)
+ return j<0||j>7||r<0||r>2?-1:r*8+j
+}
+can.tabIndex=0;can.setAttribute('aria-label','三行八拍，方向键选格，空格开关。')
+can.onpointerdown=e=>{
+ if(!veil.hidden||storyHeld||grip!==null||!grid)return
+ let k=cell(...pointer(e));if(k<0)return
+ can.setPointerCapture(e.pointerId);grip=e.pointerId;focusCell=-1;selected=floor(k/8);previous=k;paint=!litAt(selected,k%8);remember();mark(k,paint)
+}
+function move(e){
+ if(grip!==e.pointerId)return
+ let k=cell(...pointer(e));if(k<0||floor(k/8)!==selected||k===previous)return
+ let d=k>previous?1:-1
+ while(previous!==k){previous+=d;mark(previous,paint)}
+}
+can.onpointermove=move
+can.onpointerup=e=>{if(grip===e.pointerId){move(e);release()}}
+can.onpointercancel=can.onlostpointercapture=release
+can.onkeydown=e=>{
+ if(!veil.hidden||storyHeld||grip!==null)return
+ let k=e.key
+ if(!['1','2','3','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Enter'].includes(k))return
+ e.preventDefault();let a=max(0,focusCell),r=floor(a/8),j=a%8
+ if(k===' '||k==='Enter'){if(e.repeat)return;remember();mark(a,!litAt(r,j))}
+ if(['1','2','3'].includes(k))r=+k-1
+ focusCell=clamp(r+(k==='ArrowDown')-(k==='ArrowUp'),0,2)*8+clamp(j+(k==='ArrowRight')-(k==='ArrowLeft'),0,7)
+ can.setAttribute('aria-label',cats[floor(focusCell/8)]+' 第'+(focusCell%8+1)+'拍 '+(litAt(floor(focusCell/8),focusCell%8)?'开':'关'))
+}
+can.onblur=()=>{focusCell=-1;release()}
+function panel(x,y,w,h,r,c,edge,l=1){
+ g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)
+ g.fillStyle=c;g.fill();if(edge){g.lineWidth=l;g.strokeStyle=edge;g.stroke()}
+}
+function roof(h){
+ let horizon=h*.67,moonX=W*.81,moonY=h*.27,R=min(38,h*.19)
+ rect(g,0,0,W,h,grad(g,0,h,'#0b1837','#ad5963'));stars(g,W,h*.64,55)
+ lit(g,moonX,moonY,R*2.1,'#ffbd6a9b');disk(g,moonX,moonY,R,'#ffe9ad')
+ for(let row=0;row<2;row++)for(let i=0;i<W/19+1;i++){
+ let x=i*19-row*7,y=horizon-h*(.04+.18*rnd(i+row*52)+.07*(1-row)),c=row?'#0e1b33':'#372d48'
+ rect(g,x,y,19,horizon-y,c);path(g,[[x-2,y],[x+9,y-h*.043],[x+21,y]],c)
+ for(let j=0;j<6;j++)if(rnd(i*6+j)>.43&&y+floor(j/2)*9+9<horizon)rect(g,x+4+j%2*8,y+4+floor(j/2)*9,3,5,i%8===phaseBeat?pale:'#dc955f')
+ }
+ let x=W*.21,y=h*.18
+ for(let sign of [-1,1]){stroke(g,x+sign*11,horizon,x,y,'#101931',3);for(let i=0;i<4;i++)stroke(g,x+sign*i*2.2,y+(horizon-y)*i/5,x-sign*(i+1)*2.2,y+(horizon-y)*(i+1)/5,dark,1)}
+ disk(g,x,y,3,gold);lit(g,x,y,14,'#ffc37787')
+ for(let j=0;j<3;j++)for(let k of [0,PI]){
+ let p=fract(t*(playing?.85:.3)+j/3)
+ g.globalAlpha=1-p;ring(g,x,y,6+p*min(h*.24,44),gold,1.6,k-.72,k+.72)
+ }
+ g.globalAlpha=1
+ rect(g,0,horizon,W,h-horizon,grad(g,horizon,h,'#623c55','#09223b'))
+ for(let i=0;i<85;i++){let x=rnd(i)*W+5*sin(t*1.7+i),y=horizon+rnd(i+52)*(h-horizon);stroke(g,x,y,x+11*rnd(i*5),y,abs(x-moonX)<R?'#ffd899aa':'#ffdbaf33',1.6)}
+ let scale=min(W/380,h/176,1.24)
+ rect(g,W*.105,h-12,W*.79,12,'#17263b')
+ stroke(g,W*.105,h-12,W*.895,h-12,'#d09575',2)
+ for(let r=0;r<3;r++){
+ let x=W*(.245+r*.255),on=phaseBeat>=0&&litAt(r,phaseBeat),lift=on?abs(sin((audio?.currentTime||0)*PI*1000/s.speed))*7:0
+ if(on)lit(g,x,h-30,50,inks[r]+'64')
+ cat(g,x,h-12-lift,scale,r===2?-1:1,on?.7:0,t*9,false,[true,false,'gray'][r],false,t+r)
+ if(on)star(g,x+18*scale,h-12-66*scale,4,inks[r])
+ }
+ if(ready()){
+ let a=W*.51,b=h*.23+3*sin(2*t)
+ lit(g,a,b,44,'#ffe5a055');rect(g,a-17,b-10,34,21,pale);path(g,[[a-17,b-10],[a,b+3],[a+17,b-10]],'#d88f67');disk(g,a,b+2,3,'#b94c44')
+ }
+}
+function draw(dt){
+ let m=measure()
+ if(grid&&(m.x!==grid.x||m.y!==grid.y||m.w!==grid.w))release()
+ grid=m;let {x,y,w,h,dx}=m
+ rect(g,0,0,W,H,'#09172b');roof(max(24,y-29))
+ for(let j=0;j<8;j++){
+ let mid=x+27+(j+.5)*dx
+ if(j===phaseBeat){disk(g,mid,y-14,10,pale);stroke(g,mid,y,mid,y+3*h,'#fff5ca',2)}
+ text(g,mid,y-14,j+1,13,j===phaseBeat?dark:pale)
+ }
+ for(let r=0;r<3;r++){
+ let a=y+r*h;text(g,x+12,a+h/2,keys[r],15,inks[r])
+ for(let j=0;j<8;j++){
+ let k=r*8+j,c=x+27+j*dx,on=litAt(r,j),hot=j===phaseBeat||k===touched&&t-stampTime<.22,edge=k===cue||k===focusCell
+ let mid=c+dx/2,v=a+h/2,sz=min(h,dx)
+ panel(c+2,a+2,dx-4,h-4,6,on?inks[r]:j%4?'#162c43':'#21394c',edge?'#ffffff':hot?pale:on?'#ffecd1':'#43627a',edge?3:hot?2:1)
+ if(edge)ring(g,mid,v,sz*(.31+.04*sin(t*5)),on?dark:pale,2)
+ if(on){
+ if(hot)lit(g,mid,v,sz*.58,'#ffffffbe')
+ if(r===0){star(g,mid,v-4,sz*.122,dark);text(g,mid,v+sz*.225,['','宫','商','角','徵','羽'][pitch(0,j)],min(13,sz*.31),dark)}
+ if(r===1)for(let q=-1;q<=1;q++)stroke(g,mid-6,v+q*4,mid+6,v+q*4,dark,1.8)
+ if(r===2){ring(g,mid,v,sz*.15,dark,2);disk(g,mid,v,2,dark)}
+ }else disk(g,mid,v,2,'#8da5af')
+ }
+ }
+ lightdust(dt)
+}
+$('sound').textContent='▷ 试听'
+start();update()
+if(!s.seen){s.seen=true;save();intro()}
+
+</script></body></html>
