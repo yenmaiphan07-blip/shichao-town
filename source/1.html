@@ -38,6 +38,8 @@ h2{font-size:24px;letter-spacing:2px;font-weight:400;line-height:1.5;margin:8px 
  header{padding:6px 8px 8px}#where{font-size:15px}#where span{font-size:10px}header button{padding:4px 8px;font-size:12px}
  #story{font-size:14px;line-height:1.56}#acts button{min-height:39px;padding:4px 7px;font-size:13px}
 }
+#acts{gap:5px}#acts button{min-height:42px;padding:6px 9px}
+@media(max-width:355px){#acts button{font-size:13px;letter-spacing:0;padding:5px 7px}}
 </style></head>
 <body><main><div id="stage"><canvas id="world" aria-label="拾潮镇"></canvas><header><div id="where"></div><nav><button id="sound" aria-label="开关声音">♫</button><button id="book">手记</button></nav></header><div id="toast" role="status"></div></div>
 <footer><div id="story"></div><div id="controls" hidden></div><div id="acts"></div><small id="sub"></small></footer></main>
@@ -74,7 +76,7 @@ function music(){
  try{audio??=new(window.AudioContext||window.webkitAudioContext)();playing=!playing;if(playing){audio.resume();nextTone=0;bell(2)}else audio.suspend();$('sound').textContent=playing?'♫ 开':'♫'}
  catch{$('sound').textContent='静音'}}
 function soundtrack(){
- if(!playing||t<nextTone)return
+ if(!playing||t<nextTone||echo.on)return
  let k=melody[soundTick%melody.length],n=soundTick++
  nextTone=t+tempo
  if(k>=0){let f=[146.8,164.8,185,220,247,294,330,370][k];tone(f,2.9,.037,f);if(n%2===0)tone(f*2,2,.017,f*2)}
@@ -102,7 +104,7 @@ function syncStory(){
  if(audio.state!=='closed')audio[action]().catch(()=>{})
  }
 }
-window.holdStory=value=>{storyHeld=value;syncStory()}
+window.holdStory=value=>{if(value)releaseMoon();storyHeld=value;syncStory()}
 document.addEventListener('visibilitychange',syncStory)
 
 const gold='#ffdc8a',pale='#fff0c2',dark='#061a27',aqua='#88e7de'
@@ -166,13 +168,211 @@ function tram(g,x,y,s,z,wh=0){
 
 
 const K='dawn',s=get(K)||{read:[],q:18,high:false,night:1,landed:false,key:false}
+s.q=Number.isFinite(s.q)?clamp(round(s.q),0,100):18
+s.night=Number.isInteger(s.night)&&s.night>0?s.night:1
+s.read=[...new Set(s.read)].filter(k=>Number.isInteger(k)&&k>=0&&k<3)
+if(s.key&&s.landed===undefined)s.landed=true
 const spring=mem.marks.length===9&&mem.marks.every(Boolean)
 const melody=[3,5,1,4,-1,5,1,-1,2,4,5,3,-1,2,0,-1],tempo=1.1
 const notes=['妈妈，今天海退得很远。\n我看见了我们搬家以前的门牌。','灯塔值班记录，第 4381 天。\n今晚，海底又有人在替我开灯。','如果你找到这封信，请把月亮放低。\n我个子小，够不到岸。']
 const labels=['低潮','半潮','满潮']
-let q=s.q/100,z0=-1,drag=false,foam=[],nightText='',stage=document.createElement('canvas'),a=stage.getContext('2d')
+let town=null
+let q=s.q/100,z0=-1,drag=null,foam=[],nightText='',stage=document.createElement('canvas'),a=stage.getContext('2d')
 ctrl.hidden=false;ctrl.className='slider';el(ctrl,'span','退潮');let bar=el(ctrl,'input');bar.type='range';bar.min=0;bar.max=100;bar.value=s.q;bar.setAttribute('aria-label','潮位');el(ctrl,'span','满潮')
 const band=()=>q<.34?0:q<.68?1:2
+const orders=['左灯','中灯','右灯'],glow=['#ffbe75','#89e6d1','#c5aeff'],calls=[
+ ['门房的哈欠','顺着来灯，照原样回。','012',0],
+ ['对岸的手套','左右交换，中灯不动。','0210',1],
+ ['倒着走的船','从最后一盏开始，倒着回。','12001',2],
+ ['两层玻璃','倒着回，左右也要交换。','220102',3],
+ ['借一盏风','每盏向右移一格，右灯绕回左灯。','102120',4],
+ ['早班船的晚安','倒着回，每盏再向右移一格。','01221020',6]
+]
+const echo=s.beacon??={on:false,win:[],page:0,line:'',song:[],draft:'',rule:0}
+let pulse=-1,beat=-1,tell=-1,fired=-1,flash=-5,wrong=false,slow=false,shown=false,word='',longCue=false
+const free=()=>echo.page===6,won=()=>echo.win.includes(echo.page),target=()=>free()?echo.draft:calls[echo.page][2]
+function shapeSignal(seq,rule){
+ let a=seq.split('')
+ if(rule&2)a.reverse()
+ return a.map(c=>rule&4?(Number(c)+1)%3:rule&1?2-Number(c):Number(c)).join('')
+}
+const answer=()=>shapeSignal(target(),free()?echo.rule:calls[echo.page][3])
+function resetBeam(){
+ pulse=-1;beat=-1;tell=-1;wrong=false;fired=-1;word='';shown=false;longCue=false
+}
+function lightroom(n=echo.page){
+ if(!s.key)return
+ releaseMoon();done();resetBeam();foam=[];ctrl.hidden=true
+ if(n!==echo.page)echo.line=''
+ echo.on=true;echo.page=n;save();beaconUI()
+ if(!free()&&!won()&&!echo.line)playBeam()
+}
+function beach(){
+ done();resetBeam();echo.on=false;ctrl.hidden=false;update(true)
+}
+function iconLine(seq){return Array.from(seq,k=>['左','中','右'][+k]).join(' · ')}
+function beamBook(){
+ resetBeam();beaconUI()
+ pop('灯塔值班室　/　'+echo.win.length+' · 6','雾里有六艘船','从灯罩上的数字认灯，1 左、2 中、3 右。看上排来灯，依照船上的约定，依次点亮下方三盏灯。没有时限。答错保留前面的回信。\n\n键盘可用 1、2、3 发信。点「重播」会逐盏示范来灯。「指路」先标记下一盏，再点可代发。',[['回海边',beach],['合上',done]])
+ calls.forEach(([name],i)=>btn(extra,(echo.win.includes(i)?'✦　':'○　')+'0'+(i+1)+'　'+name,()=>lightroom(i)))
+ btn(extra,slow?'恢复正常灯速':'慢速看灯',()=>{slow=!slow;done();playBeam()})
+ if(echo.win.length>=3)btn(extra,'自由发报　·　写给潮间电台',()=>lightroom(6),'gold')
+ else el(extra,'small','接回任意三艘船后，可以自己编灯号。')
+ if(echo.win.length===6)btn(extra,'鲸背上的回执　·　去第六夜手记',()=>library.go(5))
+ if(echo.song.length)btn(extra,'去潮间电台听灯号',()=>library.go(13))
+}
+function beaconUI(){
+ if(!echo.on)return
+ let i=echo.page
+ head('回声灯塔　/　'+echo.win.length+' · 6',free()?'自由发报':calls[i][0])
+ if(free()){
+ let styles=['原样','左右换','倒序','倒序换边','右移','倒序右移'],rules=[0,1,2,3,4,6]
+ let flip=()=>{echo.rule=rules[(rules.indexOf(echo.rule)+1)%rules.length];resetBeam();save();beaconUI();if(echo.draft)playBeam(true);else bell(2)}
+ ui('写八盏灯，再点「变换」听另一种回声。','回声　'+styles[rules.indexOf(echo.rule)]+'　·　'+echo.draft.length+'/8　·　下排是将寄出的旋律',[['变换',flip],['退一盏',eraseBeam],[echo.draft.length===8?'寄出':'试听',echo.draft.length===8?sendBeam:()=>playBeam(true)],['船册',beamBook]])
+ return
+ }
+ if(won())return ui('雾里传来一声汽笛。船已经靠岸。','点「拆信」读回信，船册可换船。',[['拆信',()=>readBeam(i)],[echo.win.length===6?'自由发报':'下一艘',nextBeam],['船册',beamBook],['回岸',beach]])
+ ui(calls[i][1],word||'看上排，点灯回信。　'+echo.line.length+' / '+target().length,[['重播',()=>playBeam()],['撤回',eraseBeam],[tell>=0?'代发':'指路',helpBeam],['船册',beamBook]])
+}
+function eraseBeam(){
+ resetBeam()
+ if(free())echo.draft=echo.draft.slice(0,-1)
+ else echo.line=echo.line.slice(0,-1)
+ save();beaconUI()
+}
+function playBeam(back=false){
+ resetBeam();shown=back;longCue=slow
+ if(!target().length)return toast('先点几盏灯。')
+ pulse=t;nextTone=t+target().length*(slow?1.06:.68)+.65
+ beaconUI()
+}
+function helpBeam(){
+ if(tell>=0)return sendLight(tell)
+ resetBeam();tell=+answer()[echo.line.length]
+ word='下一盏是'+orders[tell]+'。再点「代发」试试。';beaconUI()
+}
+function sendLight(n){
+ if(!echo.on||!veil.hidden||storyHeld||won())return
+ resetBeam();flash=t;fired=n
+ if(free()){
+ if(echo.draft.length===8)return toast('八拍已齐，可以退一盏或寄出。')
+ echo.draft+=String(n);bell([0,2,4][n]);save();beaconUI();return
+ }
+ if(n!==Number(answer()[echo.line.length])){
+ wrong=true;word='第 '+(echo.line.length+1)+' 盏没对上。前面的灯还亮着。';tone(170,.26,.052,122);beaconUI();return
+ }
+ echo.line+=n;bell([0,2,4][n]);spark(...lampSpot(n),11,glow[n])
+ if(echo.line===answer()){add(echo.win,echo.page);chord();echo.line='';spark(W/2,H*.46,25)}
+ save();beaconUI()
+}
+function nextBeam(){
+ let k=calls.findIndex((_,i)=>!echo.win.includes(i))
+ lightroom(k<0?6:k)
+}
+function sendBeam(){
+ if(!free()||echo.draft.length!==8)return
+ echo.song=Array.from(answer(),c=>[1,3,5][+c]);save()
+ pop('潮间电台　/　八拍','灯芯里的曲子','白猫抄下了最后一排灯号。\n\n'+iconLine(answer())+'\n\n去「潮间电台 → 换曲 → 灯塔回声」取回。每次寄出会更新这封信。',[['去电台',()=>library.go(13)],['听回声',()=>{done();playBeam(true)}],['回岸',beach]])
+}
+function readBeam(i){
+ let lines=[
+ '门房在账本上写，今晚放进港一艘船和一声哈欠。\n\n哈欠比船早到。它从门缝挤进来，坐在炉子边，等了船好一会儿。',
+ '「我把左手的手套寄给你。你站在海的那边，伸出来的手，刚好是我的另一只。」\n\n信封里有两只手套。白猫已经把它们都戴在了前爪上。',
+ '船尾朝前，船头朝后。这样开进港，送别的人就能把刚才没说出口的话，一字一句地收回来。\n\n灰猫收回来的是一句「再等一下」。',
+ '擦灯罩的人每晚要擦两遍。头一遍擦去海这边的雾，第二遍擦去玻璃里面的雾。\n\n隔着两层玻璃，那个人正在擦你的指纹。'+(mem.moonSecret?'\n\n他的帽沿上还有十二个针眼。':''),
+ '风从右舷吹过来，卷走了全船人的帽子。船靠岸时，每个人都收到右手边那个人写的信。\n\n黑猫拆开它那封。里面只有一根从前掉在你袖口上的胡须。',
+ '最后一艘船靠岸时，天已经亮了。\n\n「怎么还要说晚安？」\n\n「灯塔刚下班呀。」\n\n六艘船一起熄了灯。远处的海面，慢慢合上一只眼睛。'+(mem.radioLetters?.length===3?'\n\n旧收音机又说了一次晚安。这回，潮水听清了。':'')
+ ]
+ let buttons=[['船册',beamBook],['回岸',beach]]
+ if(echo.win.length<6)buttons.unshift(['下一艘',nextBeam])
+ else buttons.unshift(['去第六夜',()=>library.go(5)])
+ if(echo.win.length>=3)buttons.push(['自由发报',()=>lightroom(6)])
+ pop('已靠岸　/　'+echo.win.length+' · 6',calls[i][0],lines[i]+(echo.win.length===6?'\n\n第六夜航海簿里有一张鲸送来的回执。':''),buttons)
+}
+function lampSpot(i){return [W*(.19+i*.31),H-max(49,min(82,H*.18))]}
+function beamTap(x,y){
+ for(let j=0;j<3;j++){
+ let [X,Y]=lampSpot(j)
+ if(abs(x-X)<min(.153*W,75)&&abs(y-Y)<max(44,H*.18)){sendLight(j);return}
+ }
+ if(!free()&&!won()&&y>H*.26)playBeam()
+}
+function shine(x,y,i,f,k){
+ g.save();g.translate(x,y);g.scale(k,k)
+ let c=glow[i],hot=f>.1
+ if(hot)lit(g,0,0,89,c+'aa')
+ let metal='#c68d4d'
+ ring(g,0,-36,8,metal,3)
+ path(g,[[-26,-24],[0,-43],[26,-24]],'#643e32')
+ rect(g,-24,-25,48,54,'#142734')
+ rect(g,-20,-21,40,44,grad(g,-21,23,hot?pale:'#37505e',hot?c:'#102331'))
+ for(let d of [-1,1]){
+ rect(g,17*d-1,-23,2,49,metal);stroke(g,d*23,-23,d*23,24,gold,1.6)
+ }
+ for(let b of [-25,25]){rect(g,-27,b-2,54,5,metal);stroke(g,-26,b-2,26,b-2,pale,1)}
+ if(!i)ring(g,0,0,9,hot?dark:c,2.6)
+ if(i===1)star(g,0,0,10,hot?dark:c)
+ if(i===2)path(g,[[-10,7],[0,-10],[10,7]],hot?dark:c)
+ if(hot){ring(g,0,0,38+4*sin(t*6),pale,1.8)}
+ g.restore()
+}
+function paintBeam(dt){
+ let seq=target(),back=free()?answer():won()?answer():echo.line
+ let step=longCue?1.06:.68,b=pulse>=0?floor((t-pulse)/step):-1
+ if(b>=seq.length){pulse=-1;b=-1}
+ if(b!==beat&&b>=0)bell([0,2,4][+(shown?back:seq)[b]])
+ beat=b
+ let y0=min(83,H*.28),bottom=lampSpot(0)[1],k=min(W/375,H/410,1.4),r=min(W*.067,H*.06),sea=y0+(bottom-y0)*.29
+ rect(g,0,0,W,H,grad(g,0,sea,'#05112d','#785365'));stars(g,W,sea,94)
+ lit(g,W*.7,sea*.49,r*3.6,'#ffcf8177');disk(g,W*.7,sea*.49,r,pale)
+ for(let j=0;j<2;j++){
+ let p=[[0,sea]]
+ for(let x=0;x<=W+9;x+=9)p.push([x,sea-(.08+.02*j+.05*sin(x*.025+j*2)+.03*rnd(x))*sea])
+ p.push([W,sea]);path(g,p,j?'#142d42':'#364050')
+ }
+ rect(g,0,sea,W,H-sea,grad(g,sea,H,'#295268','#041221'))
+ for(let i=0;i<125;i++){
+ let y=sea+rnd(i+7)*(bottom-sea),x=W*rnd(i+95)+4*sin(t+i)
+ stroke(g,x,y,x+4+rnd(i)*17,y,abs(x-W*.70)<r*(y/sea)?'#ffdf9c75':'#90cddd42',1)
+ }
+ let tx=W*.156,ty=sea*.64
+ path(g,[[tx-8*k,ty],[tx+8*k,ty],[tx+17*k,sea],[tx-17*k,sea]],'#d8b293')
+ rect(g,tx-11*k,ty-15*k,22*k,15*k,gold);path(g,[[tx-15*k,ty-15*k],[tx,ty-28*k],[tx+15*k,ty-15*k]],dark)
+ let c=beat<0?gold:glow[+(shown?back:seq)[beat]]
+ path(g,[[tx,ty-6*k],[W,ty-52*k+sin(t)*20*k],[W,ty+28*k+sin(t)*20*k]],c+(beat<0?'27':'66'))
+ lit(g,tx,ty-6*k,36*k,c+'cc')
+ let xx=W*(.36+.38*(free()?echo.draft.length/8:won()?1:echo.line.length/seq.length))
+ boat(g,xx,sea+11*k+sin(t*2)*2,k*1.25)
+ if(won())cat(g,xx,sea-4*k+sin(t*2)*2,.39*k,1,0,0,false,[true,false,'gray'][echo.page%3],false,t)
+ let top=sea+23*k,end=bottom-51*k,dist=(end-top)/2,dx=min((W-63)/8,47),size=min(16,dx*.37,dist*.39)
+ rect(g,0,top,W,end-top,'#041523aa')
+ for(let row=0;row<2;row++){
+ let y=top+dist*(row+.5),line=row?back:seq
+ text(g,23,y,row?'回':'来',14,pale)
+ for(let j=0;j<(free()?8:seq.length);j++){
+ let x=W/2+15+(j-((free()?8:seq.length)-1)*.5)*dx
+ let n=+line[j],active=j===beat&&row===+shown
+ if(active)lit(g,x,y,dx*.73,glow[n]+'aa')
+ disk(g,x,y,size,Number.isInteger(n)?glow[n]:'#092739')
+ ring(g,x,y,size,active?'#ffffff':Number.isInteger(n)?glow[n]:'#668591',active?3:1)
+ text(g,x,y,Number.isInteger(n)?['左','中','右'][n]:'·',min(15,size*1.24),Number.isInteger(n)?dark:pale)
+ if(row&&j===echo.line.length&&!free()&&!won())stroke(g,x-size,y+size+2,x+size,y+size+2,wrong?'#ffa18d':gold,2)
+ }
+ }
+ rect(g,0,bottom+30*k,W,H,'#1d2733')
+ stroke(g,0,bottom+30*k,W,bottom+30*k,'#976849',4)
+ for(let j=0;j<3;j++){
+ let [x,y]=lampSpot(j),u=(t-flash)*3,f=beat>=0&&+(shown?back:seq)[beat]===j?1:j===tell?.8:j===fired&&u<1?1-u:0
+ shine(x,y-(j===fired&&u<1?sin(PI*u)*6:0),j,f,k)
+ text(g,x,y+31*k+14,(j+1)+'　'+orders[j],13,j===tell?gold:pale)
+ }
+ glints=glints.filter(v=>v.l>0)
+ for(let v of glints){v.x+=v.dx*dt;v.y+=v.dy*dt;v.dy+=200*dt;v.l-=1.33*dt;star(g,v.x,v.y,2*v.l+1,v.c)}
+}
+document.addEventListener('keydown',e=>{
+ if(echo.on&&veil.hidden&&!storyHeld&&!e.repeat&&/^[123]$/.test(e.key)){e.preventDefault();sendLight(+e.key-1)}
+})
+
 function update(force=false){
  let i=band(),stateCode=i+(spring&&q<.1?3:0);if(z0===stateCode&&!force)return;z0=stateCode
  head('第 '+String(s.night).padStart(2,'0')+' 夜　/　旧历之外','拾潮镇')
@@ -182,30 +382,53 @@ function update(force=false){
  p=s.high?'海面上浮起了第四个影子。\n现在，慢慢地退潮。':'三封信全湿透了，信封里面却是干的。';h=s.high?'让潮位退到底。':'请把潮位拉到最高。'}
  else if(s.read.includes(i)){p='黑猫每天都来这里等自己的倒影。';h='来信 '+s.read.length+' / 3　·　把潮位调到'+labels[n]+'。'}
  else if(s.read.length){p='潮汐送来一封新的信。';h=labels[i]+'　·　来信 '+s.read.length+' / 3'}
- if(spring){h='退到最低潮时，码头左侧会开一朵花。';if(q<.1)b.push(['看小花',afterword])}
+ if(!s.landed&&s.read.length<3){
+ if(s.read.includes(i))b.push(['去'+labels[n],()=>set([.14,.5,1][n])])
+ else b.push(['拆'+labels[i]+'的信',()=>read(i)])
+ }
+ if(!s.landed&&s.read.length===3)b.push([s.high?'退到底':'升到满潮',()=>set(s.high?0:1)])
+ if(s.key&&s.landed)b.push(['回声灯塔',()=>lightroom()])
+ if(spring&&s.landed){h='退到最低潮时，码头左侧会开一朵花。';if(q<.1)b.push(['看小花',afterword])}
  ui(p,h,b);save()
 }
-function accept(){s.key=true;update(true);chord();pop('失物 01　/　铜钥匙','两只湿脚印','它把一枚生锈的钥匙放在你脚边。钥匙上刻着你的名字。\n\n白猫沿着没入海里的街道走了两步，停下来，回头看你。',[['跟上白猫',()=>library.go(1)],['在这里坐坐',done]])}
+function accept(){s.key=true;update(true);chord();pop('失物 01　/　铜钥匙','两只湿脚印','它把一枚生锈的钥匙放在你脚边。钥匙上刻着你的名字。\n\n白猫沿着没入海里的街道走了两步，停下来，回头看你。',[['跟上白猫',()=>library.go(1)],['登回声灯塔',()=>lightroom()],['在这里坐坐',done]])}
 function read(i){add(s.read,i);if(s.read.length===3&&q>=.94)s.high=true;update(true);bell(2*i+1);pop('拾潮镇　/　'+labels[i],['旧门牌','值班簿','一枚爪印'][i],notes[i])}
 function journal(){
+ if(echo.on)return beamBook()
  pop('第一夜　/　手记','未寄出的信','每当岸上失去一件东西，倒影里的世界便会得到它。\n\n'+(mem.returning?'这一次，黑猫没有望着海。它一直看着你。':'你也许是某个人，曾经失去的东西。'),[['继续',done]])
+ if(s.key)btn(extra,"登回声灯塔　·　"+echo.win.length+"/6",()=>lightroom(),"gold")
  for(let i of s.read)btn(extra,labels[i]+'　·　重读来信',()=>read(i))
- if(s.landed)btn(extra,'重遇倒影',()=>{s.landed=false;s.high=false;s.read=[];s.q=bar.value=18;update(true);done()})
+ if(s.landed)btn(extra,'重遇倒影',()=>{s.landed=false;s.high=false;s.read=[];q=.18;s.q=bar.value=18;update(true);done()})
 }
 function moon(){return [W*(.70-.17*q),H*(.34-.168*q)]}
 function water(){return H*(.752-.329*q)}
 function letter(){let i=band();return [W*[.22,.65,.34][i]+sin(t*.6+i)*8,water()+21+sin(t*1.5+i)*3]}
-function set(v){s.q=round(clamp(v)*100);bar.value=s.q;save()}
+function set(v){
+ let n=round(clamp(v)*100)
+ if(n===s.q)return
+ s.q=n;bar.value=n
+ if(drag===null)save()
+}
+function releaseMoon(e){
+ if(drag===null||e&&e.pointerId!==drag)return
+ drag=null;save()
+}
+window.addEventListener('blur',()=>releaseMoon())
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseMoon()})
+
 bar.oninput=()=>set(+bar.value/100)
 can.onpointerdown=e=>{
+ if(storyHeld||!veil.hidden||drag!==null)return
  let [x,y]=pointer(e),[mx,my]=moon(),[lx,ly]=letter()
+ if(echo.on)return beamTap(x,y)
+ if(s.key&&hypot(x-W*.8,y-H*.39)<min(34,W*.08))return lightroom()
  if(spring&&q<.1&&hypot(x-.21*W,y-(H*(s.landed?.61:.672)-20))<52){afterword();return}
- if(hypot(x-mx,y-my)<60){drag=true;can.setPointerCapture(e.pointerId);return}
+ if(hypot(x-mx,y-my)<60){drag=e.pointerId;can.setPointerCapture(e.pointerId);return}
  if(s.landed&&abs(y-H*.59)<65&&abs(x-W*.55)<64){accept();return}
  if(!s.read.includes(band())&&hypot(x-lx,y-ly)<46){read(band());return}
- foam.push([x,y,t]);bell(round(x/W*6))}
-can.onpointermove=e=>{if(drag)set((.34-pointer(e)[1]/H)/.168)}
-can.onpointerup=can.onpointercancel=()=>drag=false
+ if(foam.length>=20)foam.shift();foam.push([x,y,t]);bell(round(x/W*6))}
+can.onpointermove=e=>{if(drag===e.pointerId)set((.34-pointer(e)[1]/H)/.168)}
+can.onpointerup=can.onpointercancel=can.onlostpointercapture=releaseMoon
 function afterword(){
  if(q>=.1){set(0);toast('潮水退去的时候，花就会开。');return}
  s.lastFlower=true;save()
@@ -213,6 +436,7 @@ function afterword(){
  pop('第一夜　/　门外的客人','一朵「'+mem.flower+'」','花底下有张小纸条。\n\n「这是我第一次来，还不太认路。请问，哪一户是我家？」\n\n纸的另一面是你在很久以后才画出来的九座小岛。\n\n黑猫没等你答。它跳下码头，踩过积水，在路上留下两行湿脚印。走了几步，停下来，回头看看。\n\n这一次，倒影先走了。',[['陪她走一趟',()=>library.go(8)],['留在这里',done]])
 }
 function draw(dt){
+ if(echo.on)return paintBeam(dt)
  q=mix(q,s.q/100,1-Math.exp(-5.6*dt))
  if(!s.landed){
  if(q>=.94&&!s.high){s.high=true;update(true);tone(164,5);if(s.read.length<3)toast('只有灯塔还在照着水下的城。')}
@@ -224,12 +448,17 @@ function draw(dt){
  let c=grad(a,0,H*.75,'#070d23','#967f76');c.addColorStop(.46,'#1d415c');rect(a,0,0,W,H,c);stars(a,W,H*.56,275)
  lit(a,x,y,r*4.6,'#fbe2a64b');disk(a,x,y,r,'#f8e7bd')
  for(let i=0;i<18;i++){let b=r*.75*sqrt(i/18);disk(a,x+b*cos(i*2.4),y+b*sin(i*2.4),r*(.07+.04*sin(i)),'#98753d18')}
+ if(!town||town.width!==can.width||town.height!==can.height){
+ town=document.createElement('canvas');town.width=can.width;town.height=can.height
+ const a=town.getContext('2d');a.setTransform(D,0,0,D,0,0)
  for(let j=0;j<4;j++){let p=[[0,H]];for(let u=0;u<W+5;u+=4)p.push([u,H*(.44+j*.044+.035*sin(7*u/W+j)+.017*cos(u*.06+j)+.008*sin(u*.19))]);p.push([W,H]);path(a,p,['#466076','#344f65','#244254','#132b3c'][j])}
  for(let row=0;row<2;row++)for(let i=0;i<18;i++){let w=W/17,x=i*w-row*w*.5,u=i+row*20,y=H*(.53+.064*row+.06*rnd(u)+.035*sin(x*.04))
  rect(a,x,y,w+1,H,['#173547','#1c3e50','#274b59'][i%3]);path(a,[[x-2,y],[x+w/2,y-w*.56],[x+w+2,y]],'#0a2033')
  stroke(a,x-2,y,x+w/2,y-w*.56,'#bda677',.6)
  for(let j=0;j<6;j++){let X=x+w*(.24+.42*(j%2)),Y=y+8+floor(j/2)*13
  let on=rnd(u*8+j)>.43;rect(a,X,Y,w*.16,6,on?'#efbf72':'#0b2435');if(on)lit(a,X,Y,14,'#ffc46446')}}
+ }
+ a.drawImage(town,0,0,W,H)
  let l=.8*W,b=.402*H
  path(a,[[l-10*k,b],[l+10*k,b],[l+21*k,b+.24*H],[l-21*k,b+.24*H]],'#9aa49d')
  path(a,[[l,b],[l+10*k,b],[l+21*k,b+.24*H],[l+4*k,b+.24*H]],'#354f5e')
@@ -261,6 +490,6 @@ function draw(dt){
  if(!s.read.includes(band())){let [u,v]=letter();lit(g,u,v,39,'#ffd47bac');rect(g,u-14,v-9,28,18,pale);stroke(g,u-14,v-9,u,v+1,'#83573c');stroke(g,u+14,v-9,u,v+1,'#83573c');disk(g,u,v,2.5,'#9c3422')}
  foam=foam.filter(a=>t-a[2]<2);for(let [u,v,b]of foam){g.save();g.translate(u,v);g.scale(1,.28);ring(g,0,0,44*(t-b),'rgba(234,251,244,'+(.6-(t-b)*.3)+')');g.restore()}
 }
-update(true);start()
+if(echo.on&&s.key)lightroom();else{echo.on=false;update(true)}start()
 
 </script></body></html>

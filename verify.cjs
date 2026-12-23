@@ -15,7 +15,7 @@ function expandMedia(html){
 const data=JSON.parse(src.split('id="library" type="application/json">')[1].split('</script>')[0])
 assert(data.docs.length===14&&data.thumbs.length===9)
 if(fs.existsSync('media')&&fs.statSync('media').isFile())assert(src.includes(read('media')))
-for(let i=0;i<7;i++)if(fs.existsSync((i+1)+'.html'))assert(data.docs[i]===read((i+1)+'.html'))
+if(fs.existsSync('source/book.html'))data.docs.forEach((d,i)=>assert(d===read('source/'+(i+1)+'.html'),'Stale chapter '+(i+1)))
 const store={twinbay:JSON.stringify({level:0,routes:['','','','','',''],lit:[],bottles:[],seen:false,best:[0,0,0,0,0,0]})},noop=()=>{},db={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v}
 let shelf
 function screen(n,w=390,h=485){
@@ -33,7 +33,7 @@ function screen(n,w=390,h=485){
  for(let [_,id] of html.matchAll(/\bid=["']?([a-zA-Z0-9_-]+)/g))nodes[id]=new E(id)
  if(!n){nodes.library={textContent:JSON.stringify(data)};for(let i=0;i<18;i++)nodes['asset'+i+'-0']={textContent:'dummy'}}
  if(nodes.veil)nodes.veil.hidden=true
- const ctx={window:null,document:{getElementById:id=>nodes[id],createElement:tag=>new E(tag),addEventListener:noop},Image:class{set src(a){this.complete=true;this.onload?.()}},devicePixelRatio:1,parent:{shelf},localStorage:db,addEventListener:noop,requestAnimationFrame:noop,cancelAnimationFrame:noop,setTimeout:noop,Blob,URL:{createObjectURL:b=>{ctx.saved=b;return 'local'}},console}
+ const ctx={window:null,document:{getElementById:id=>nodes[id],createElement:tag=>n===1&&tag==='canvas'?Object.assign(createCanvas(w,h),{style:{}}):new E(tag),addEventListener:noop},Image:class{set src(a){this.complete=true;this.onload?.()}},devicePixelRatio:1,parent:{shelf},localStorage:db,addEventListener:noop,requestAnimationFrame:noop,cancelAnimationFrame:noop,setTimeout:noop,Blob,URL:{createObjectURL:b=>{ctx.saved=b;return 'local'}},console}
  ctx.window=ctx;vm.createContext(ctx)
  const js=code=>vm.runInContext(code,ctx)
  js((n?html:src).split('<script>')[1].split('</script>')[0])
@@ -334,7 +334,7 @@ function screen(n,w=390,h=485){
  for(let j=0;j<12&&!rx('ready()');j++)rx('hint();hint()')
  assert(rx('ready()'));assert.equal(shelf.memory().radioLetters.length,3)
  rx('frame(220);record()');q.nodes.opts.children[0].click()
- assert.equal(shelf.memory().radioScore.length,8);assert.equal(box.ctx.connections().length,9)
+ assert.equal(shelf.memory().radioScore.length,8);assert.equal(box.ctx.connections().length,11)
  box.ctx.exchange();box.nodes.insert.children.find(b=>b.textContent.includes('潮间电台')).click()
  box.nodes.buttons.children[0].click();assert.equal(box.js('active'),7)
  let rain15=screen(8);rain15.ctx.journal()
@@ -375,22 +375,79 @@ function screen(n,w=390,h=485){
  let a=JSON.parse(keep.chapters.tidalradio);a.patterns[0][1]=256;keep.chapters.tidalradio=JSON.stringify(a)
  box.ctx.transfer();let f=box.nodes.insert.children[0];f.files=[new Blob([JSON.stringify(keep)])];await f.onchange();assert(box.nodes.insert.children.at(-1).textContent.includes('未能辨认'))
  assert.equal(shelf.memory().radioLetters.length,3)
- console.log('Radio: three puzzles, 9 lines, letters, simulated audio scheduling, WAV, navigation, legacy save + bad mask OK')
+ console.log('Radio: three puzzles, 11 lines, letters, simulated audio scheduling, WAV, navigation, legacy save + bad mask OK')
 }
 
 {
  const bak=JSON.parse(read('backup14.json'));await restore(bak)
  assert.equal(box.ctx.memory().prints.length,2);assert.equal(box.ctx.memory().ferries.length,1);assert.equal(box.ctx.memory().radioLetters.length,3)
  assert.equal(box.js('vault.resume'),12)
- let current07=store['shichao.complete.07'];delete store['shichao.complete.07'];store['shichao.complete.06']=read('local14.json')
+ let current07=store['shichao.complete.08'];delete store['shichao.complete.08'];delete store['shichao.complete.07'];store['shichao.complete.06']=read('local14.json')
  let boot=screen(0);assert.equal(boot.ctx.memory().prints.join(),'0,5');assert.equal(boot.js('vault.resume'),12)
- assert.equal(store['shichao.complete.06'],read('local14.json'));store['shichao.complete.07']=current07
+ assert.equal(store['shichao.complete.06'],read('local14.json'));store['shichao.complete.08']=current07
  const routes=boot.ctx.connections()
  for(let r of routes){
  boot.ctx.wire(r,true);assert.equal(boot.nodes.text.textContent,r.done?r.found:r.how)
  let n=r.done?r.to:r.from
  boot.nodes.buttons.children[0].click();assert.equal(boot.js('active'),n);boot.ctx.home()
  }
- console.log('v1.4 original exporter, old local key, 9 source routes, no loss of broadcast progress OK')
+ console.log('v1.4 original exporter, old local key, 11 source routes, no loss of broadcast progress OK')
+}
+{
+ shelf.setItem('dawn',JSON.stringify({read:[0,1,2],key:true}))
+ let snapshot=read('local15.json')
+ store['shichao.complete.07']=snapshot;delete store['shichao.complete.08']
+ let migrated=screen(0);assert(JSON.parse(migrated.ctx.shelf.getItem('dawn')).key)
+ assert.equal(store['shichao.complete.07'],snapshot);delete store['shichao.complete.07']
+ assert.equal(migrated.ctx.memory().radioLetters.length,3)
+ let old=screen(1);old.ctx.frame(40);assert.equal(old.js('q'),.18)
+ await restore(JSON.parse(read('backup15.json')))
+ assert.equal(box.js('vault.resume'),13);assert.equal(shelf.memory().radioLetters.length,3)
+ let tower=screen(1);tower.ctx.frame(40);tower.ctx.journal()
+ tower.nodes.extra.children.find(x=>x.textContent.includes('登回声灯塔')).click()
+ assert(tower.js('echo.on&&s.key'));tower.ctx.beach()
+ tower.tap(...tower.js('moon()'),[120,45]);assert(tower.js('s.q===100&&drag===null'))
+ assert.equal(JSON.parse(shelf.getItem('dawn')).q,100)
+ console.log('v1.5 real exporter and local migration, journal shortcut and moon release OK')
+ shelf.setItem('dawn',JSON.stringify({read:[],q:18,night:1}))
+ let p=screen(1),ms=0,tick=(n=1)=>{while(n--)p.ctx.frame(ms+=80)},action=i=>p.nodes.acts.children[i].click()
+ tick();action(0);p.ctx.done();action(0);tick(10);p.tap(...p.js('letter()'));p.ctx.done()
+ assert.equal(p.js('s.read.length'),2)
+ action(0);tick(10);action(0);p.ctx.done();action(0);tick(12);assert(p.js('s.landed'))
+ action(0);p.nodes.opts.children[1].click();tick()
+ assert(p.js('s.key&&echo.on'))
+ fs.writeFileSync('tower.png',p.stage.toBuffer('image/png'))
+ const signal=i=>p.tap(...p.js('lampSpot('+i+')'))
+ signal(0);signal(2);assert(p.js("wrong&&echo.line==='0'"))
+ action(1);assert.equal(p.js('echo.line'),'')
+ action(2);action(2);assert.equal(p.js('echo.line'),'0')
+ p=screen(1,320,238);tick();assert.equal(p.js('echo.line'),'0')
+ fs.writeFileSync('small.png',p.stage.toBuffer('image/png'))
+ let answers=['012','2012','10021','021200','210201','10120021']
+ for(let [i,seq] of answers.entries()){
+  if(i===2||i===3){
+   p.ctx.beamBook();assert.equal(p.nodes.extra.children.some(x=>x.textContent.includes('自由发报')),i===3)
+   p.ctx.done()
+  }
+  assert.equal(p.js('answer()'),seq)
+  for(let k of seq.slice(i?0:1))signal(k)
+  tick();assert(p.js('won()'));action(0);assert(!p.nodes.veil.hidden);p.ctx.done();action(1)
+ }
+ for(let k of '01221001')signal(k)
+ action(0);tick();assert(p.js('shown&&beat===0'));action(2);assert.equal(p.js('echo.song.join()'),'5,3,1,1,3,5,5,3')
+ let radio=screen(14);radio.ctx.chooseSong();radio.nodes.extra.children.find(o=>o.textContent.includes('灯塔回声')).click()
+ assert(radio.js('s.source===7&&lanes()[0]===255'));assert.equal(radio.js('s.notes.join()'),p.js('echo.song.join()'))
+ let whale=screen(6);whale.ctx.journal();whale.nodes.extra.children.find(o=>o.textContent.includes('第七张回执')).click()
+ assert.equal(whale.nodes.title.textContent,'最后一艘是谁？')
+ box.ctx.backup();let valid=JSON.parse(await box.ctx.saved.text());await restore(valid)
+ let again=screen(1);assert(again.js('echo.win.length===6&&free()&&echo.on'));again.ctx.beach();assert(again.js('s.key&&!echo.on&&s.landed'))
+ let bad=JSON.parse(valid.chapters.dawn);bad.beacon.win=[];bad.beacon.page=0;bad.beacon.song=[];bad.beacon.draft='';bad.beacon.line='2'
+ valid.chapters.dawn=JSON.stringify(bad)
+ box.ctx.transfer();let file=box.nodes.insert.children[0];file.files=[new Blob([JSON.stringify(valid)])];await file.onchange()
+ assert(box.nodes.insert.children.at(-1).textContent.includes('未能辨认'));assert.equal(shelf.memory().ships.length,6)
+ let orig=shelf.memory;shelf.memory=()=>({...orig(),marks:Array(9).fill(true),rain:[1,2,3,4,5,4,3,2],flower:'灯花'})
+ let post=screen(1);shelf.memory=orig;post.ctx.frame(40);assert(post.js('spring'))
+ post.nodes.acts.children.at(-1).click();assert(post.js('s.lastFlower'));assert(post.nodes.title.textContent.includes('灯花'))
+ console.log('Tide, cat, six lamp rules, wrong tap, undo, hint, resume, radio, seventh receipt and roundtrip OK')
 }
 })().catch(e=>{console.error(e);process.exit(1)})

@@ -181,7 +181,7 @@ const K='tidalradio',preset=[1,3,4,5,3,2,4,1],s=get(K)||{channel:0,patterns:[[18
 const titles=['自由合奏','守灯人的铃','隔街应门','第八拍靠岸'],cats=['白猫','黑猫','灰猫'],inks=['#ffdf91','#70e2d2','#ff967a'],keys=['铃','弦','鼓']
 const riddles=['点亮格子，编一段自己的广播。','白猫敲单数拍，黑猫弹双数拍，灰猫休息。','前四拍依次是铃、弦、鼓、空。后四拍照着来。','第 1、8 拍三只一起。中间六拍依次是铃弦鼓、鼓弦铃。']
 const targets=[null,[85,170,0],[17,34,68],[195,165,153]]
-const tracks=['海港调','风铃林','钟楼合奏','温室花曲','星孔车票','回家收据','我的铃声']
+const tracks=['海港调','风铃林','钟楼合奏','温室花曲','星孔车票','回家收据','我的铃声','灯塔回声']
 const lanes=()=>s.patterns[s.channel],goal=()=>targets[s.channel],ready=()=>!!goal()&&lanes().every((r,i)=>r===goal()[i]),litAt=(r,j)=>!!(lanes()[r]&(1<<j))
 let grip=null,selected=0,paint=false,previous=-1,focusCell=-1,cue=-1,edits=[],startAt=0,phaseBeat=-1,stepNo=0,stampTime=-2,touched=-1,downloadURL=null
 const rate=24000,bank=new Map(),notesHz=[0,293.665,329.628,369.994,440,493.883]
@@ -336,9 +336,10 @@ function piano(){
 
 function chooseSong(){
  release()
- pop('旋钮　/　'+tracks[s.source],'把别处的声音带上来','这里换的是白猫的八个铃音。遇到原曲休止符，会用海港调补上。你的灯格不会被替换。',[['手记',journal],['合上',done]])
+ pop('旋钮　/　'+tracks[s.source],'把别处的声音带上来','这里换的是白猫的八个铃音。遇到原曲休止符，会用海港调补上。灯塔回声会打开全部八个铃格，可撤回。',[['手记',journal],['合上',done]])
  btn(extra,'自己写　·　八只玻璃杯',piano,'gold')
  if(s.custom.length===8)btn(extra,'取回我的铃声　·　含节奏',()=>{remember();lanes()[0]=s.customMask;s.source=6;s.notes=s.custom.slice();done();restart();changed()})
+ if(mem.beaconSong?.length===8)btn(extra,'灯塔回声　·　'+mem.beaconSong.join(' '),()=>{remember();s.source=7;s.notes=mem.beaconSong.slice();lanes()[0]=255;save();restart();done();changed()},s.source===7?'gold':'')
  let tunes=[preset,mem.motif.length===4?mem.motif.concat(mem.motif.slice().reverse()).map(v=>Number(v)+1):[],mem.duet.slice(0,8),mem.rain,mem.moonScore,mem.receipts.includes(3)?[2,3,4,5,4,2,1,0]:[]]
  const places=[0,2,3,7,11,9]
  tunes.forEach((a,i)=>{

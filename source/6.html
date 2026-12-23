@@ -308,6 +308,7 @@ function draw(dt){
 }
 function journal(){
  pop('第六夜　/　航海簿','背着镇子的鲸','四张海图各点亮一次即可。开过的光路可以重新布置。灯塔会记得你先前的答案。',[['合上',done]])
+ if(mem.ships?.length===6)btn(extra,'第七张回执　·　灯塔的背面',()=>pop('鲸背邮局　/　挂号信','最后一艘是谁？','第一艘报的是船名，第二艘报的是人数。第六艘靠岸的时候，鲸又听见了第七声。\n\n「有一座灯塔，申请靠岸。」\n\n海水落下去，灯塔的影子就短了一截。再落下去，那一点光终于挨着了码头。\n\n它在回执上按了个小小的月亮。'+(mem.beaconSong?.length?'\n\n月亮背后刻着你寄走的八盏灯。\n'+mem.beaconSong.map(v=>['左','中','右'][(v-1)/2]).join(' · '):'')),'gold')
  maps.forEach((m,k)=>btn(extra,(s.lit.includes(k)?'✦':'○')+'　0'+(k+1)+'　'+m.name,()=>loadChart(k)))
  if(s.lit.length===4)btn(extra,'再寄一次',parcel,'gold')
  s.ends.forEach(i=>btn(extra,'重看　·　'+finalNames[i],()=>{s.current=i;done();ending()}))
