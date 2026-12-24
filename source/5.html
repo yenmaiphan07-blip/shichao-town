@@ -98,7 +98,7 @@ window.beforeLeave=()=>{save();cancelAnimationFrame(anim);audio?.close()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')done()})
 let storyHeld=false
 function syncStory(){
- lastPaint=0;prismDrag=drag=null
+ lastPaint=0;if(drag!==null)save();prismDrag=drag=null
  if(audio&&playing){
  let action=(document.hidden||storyHeld)?'suspend':'resume'
  if(audio.state!=='closed')audio[action]().catch(()=>{})
@@ -184,6 +184,10 @@ const shots=[
  {label:'伞下的顾客',title:'加印　·　下雨的地方',u:.823,v:.694,h:7,clue:'清晨七点，那把红伞底下有谁在等雨？',text:'一条鱼支着伞，在等它的海下回来。你给它舀了一瓢水。\n\n它说谢谢，收起伞，游走了。'},
  {label:'一只纸鸟',title:'加印　·　借走七分钟',u:.75,v:.225,h:12,clue:'正午钟响，右边小铜钟下飘着一只纸船。',text:'画在车站钟面上的麻雀托纸船带了张字条。\n\n「七分钟早就还了。八秒钟你们慢慢用，不着急。」'}
 ]
+s.focus=Array.from({length:6},(_,i)=>{
+ let pt=s.focus?.[i]
+ return Array.isArray(pt)&&pt.length===2&&pt.every(Number.isFinite)?[clamp(pt[0],.04,.96),clamp(pt[1],.07,.93)]:[.5,.5]
+})
 let u=.5,v=.5,drag=null,room=s.room,frameBox=null,mode='camera',focusHint=false,auto=0,savedFrame=null,flash=0,expose=0,carry=0
 const chosen=()=>s.room+(s.subject?3:0),info=()=>shots[chosen()]
 ctrl.hidden=false
@@ -203,19 +207,19 @@ function note(){
 slider.oninput=()=>{s.hour[s.room]=+slider.value;note();save();if(!dist())bell(4);else tone(143+7*slider.value,.17,.041)}
 function choose(i){
  lens.on=false;prismDrag=null;can.setAttribute('aria-label','照相馆取景器')
- done();drag=null;mode='camera';s.room=i%3;s.subject=+(i>=3);slider.value=s.hour[s.room];ctrl.hidden=false;u=.5;v=.5;focusHint=false;save()
+ done();drag=null;mode='camera';s.room=i%3;s.subject=+(i>=3);slider.value=s.hour[s.room];ctrl.hidden=false;[u,v]=s.focus[i];focusHint=false;save()
  head('明天照相馆　/　'+s.photos.length+' · 6',scenes[s.room])
  let b=[['按快门',shoot],['调焦帮手',assist],['换景',journal]]
  if(count()===3)b.unshift([s.done?'重拍合照':'拍张合照',gather])
  ui(info().clue,'',b);note()
 }
 function assist(){if(dist()){s.hour[s.room]=info().h;slider.value=info().h;toast('对好了时间。再移动取景框。');bell(1)}
- else{focusHint=true;u=info().u;v=info().v;toast('快门已准备好。');bell(4)}
+ else{focusHint=true;u=info().u;v=info().v;s.focus[chosen()]=[u,v];toast('快门已准备好。');bell(4)}
  note();save()}
-function pos(e){let [x,y]=pointer(e),[l,b,w,h]=frameBox;u=clamp((x-l)/w,.04,.96);v=clamp((y-b)/h,.07,.93);note()}
+function pos(e){let [x,y]=pointer(e),[l,b,w,h]=frameBox;u=clamp((x-l)/w,.04,.96);v=clamp((y-b)/h,.07,.93);s.focus[chosen()]=[u,v];note()}
 can.onpointerdown=e=>{if(mode==="glass")return glassDown(e);if(storyHeld||!veil.hidden||drag!==null||mode!=='camera'||!frameBox)return;drag=e.pointerId;can.setPointerCapture(drag);pos(e)}
 can.onpointermove=e=>{if(mode==="glass")return glassMove(e);if(drag===e.pointerId)pos(e)}
-can.onlostpointercapture=can.onpointercancel=can.onpointerup=e=>{if(mode==='glass')return glassUp(e);if(e.pointerId===drag)drag=null}
+can.onlostpointercapture=can.onpointercancel=can.onpointerup=e=>{if(mode==='glass')return glassUp(e);if(e.pointerId===drag){drag=null;save()}}
 function photo(g,id,z,mood=1){
  let j=id%3,p=shots[id]
  g.drawImage(img,0,j*512+4,1024,504,0,0,1024,504)

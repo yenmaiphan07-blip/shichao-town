@@ -13,11 +13,11 @@ function expandMedia(html){
  })
 }
 const data=JSON.parse(src.split('id="library" type="application/json">')[1].split('</script>')[0])
-assert(data.docs.length===14&&data.thumbs.length===9)
+assert(data.docs.length===15&&data.thumbs.length===9)
 if(fs.existsSync('media')&&fs.statSync('media').isFile())assert(src.includes(read('media')))
 if(fs.existsSync('source/book.html'))data.docs.forEach((d,i)=>assert(d===read('source/'+(i+1)+'.html'),'Stale chapter '+(i+1)))
 const store={twinbay:JSON.stringify({level:0,routes:['','','','','',''],lit:[],bottles:[],seen:false,best:[0,0,0,0,0,0]})},noop=()=>{},db={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v}
-let shelf,studioAtlas
+let shelf,studioAtlas,birdAtlas
 function screen(n,w=390,h=485){
  const stage=createCanvas(w,h),nodes={},assets={},queue=[]
  class E{
@@ -33,11 +33,12 @@ function screen(n,w=390,h=485){
  for(let [_,id] of html.matchAll(/\bid=["']?([a-zA-Z0-9_-]+)/g))nodes[id]=new E(id)
  if(!n){nodes.library={textContent:JSON.stringify(data)};for(let i=0;i<18;i++)nodes['asset'+i+'-0']={textContent:'dummy'}}
  if(nodes.veil)nodes.veil.hidden=true
- const ctx={window:null,document:{getElementById:id=>nodes[id],createElement:tag=>(n===1||n===5)&&tag==='canvas'?Object.assign(createCanvas(w,h),{style:{}}):new E(tag),addEventListener:noop},Image:class{set src(a){this.complete=true;this.onload?.()}},devicePixelRatio:1,parent:{shelf},localStorage:db,addEventListener:noop,requestAnimationFrame:noop,cancelAnimationFrame:noop,setTimeout:noop,Blob,URL:{createObjectURL:b=>{ctx.saved=b;return 'local'}},console}
- if(n===5&&studioAtlas)ctx.Image=class{
+ const ctx={window:null,document:{getElementById:id=>nodes[id],createElement:tag=>(n===1||n===5||n===7||n===15)&&tag==='canvas'?Object.assign(createCanvas(w,h),{style:{}}):new E(tag),addEventListener:noop},Image:class{set src(a){this.complete=true;this.onload?.()}},devicePixelRatio:1,parent:{shelf},localStorage:db,addEventListener:noop,requestAnimationFrame:noop,cancelAnimationFrame:noop,setTimeout:noop,Blob,URL:{createObjectURL:b=>{ctx.saved=b;return 'local'}},console}
+ const atlas=n===5?studioAtlas:n===7?birdAtlas:null
+ if(atlas)ctx.Image=class{
   constructor(){
-   let image=createCanvas(studioAtlas.width,studioAtlas.height)
-   image.getContext('2d').drawImage(studioAtlas,0,0)
+   let image=createCanvas(atlas.width,atlas.height)
+   image.getContext('2d').drawImage(atlas,0,0)
    Object.defineProperty(image,'src',{set(){this.onload?.()}})
    return image
   }
@@ -50,8 +51,8 @@ function screen(n,w=390,h=485){
 }
 ;(async()=>{
  let box=screen(0);shelf=box.ctx.shelf
- for(let i=0;i<14;i++){box.ctx.openChapter(i);assert(box.nodes.page.children.at(-1).srcdoc.includes('<script>'));box.ctx.guide();box.ctx.home()}
- console.log('All 14 opened')
+ for(let i=0;i<15;i++){box.ctx.openChapter(i);assert(box.nodes.page.children.at(-1).srcdoc.includes('<script>'));box.ctx.guide();box.ctx.home()}
+ console.log('All 15 opened')
  let a=screen(10),run=a.js
  run('done();frame(32)')
  let xy=i=>run('center('+i+')')
@@ -342,7 +343,7 @@ function screen(n,w=390,h=485){
  for(let j=0;j<12&&!rx('ready()');j++)rx('hint();hint()')
  assert(rx('ready()'));assert.equal(shelf.memory().radioLetters.length,3)
  rx('frame(220);record()');q.nodes.opts.children[0].click()
- assert.equal(shelf.memory().radioScore.length,8);assert.equal(box.ctx.connections().length,12)
+ assert.equal(shelf.memory().radioScore.length,8);assert.equal(box.ctx.connections().length,14)
  box.ctx.exchange();box.nodes.insert.children.find(b=>b.textContent.includes('潮间电台')).click()
  box.nodes.buttons.children[0].click();assert.equal(box.js('active'),7)
  let rain15=screen(8);rain15.ctx.journal()
@@ -383,28 +384,28 @@ function screen(n,w=390,h=485){
  let a=JSON.parse(keep.chapters.tidalradio);a.patterns[0][1]=256;keep.chapters.tidalradio=JSON.stringify(a)
  box.ctx.transfer();let f=box.nodes.insert.children[0];f.files=[new Blob([JSON.stringify(keep)])];await f.onchange();assert(box.nodes.insert.children.at(-1).textContent.includes('未能辨认'))
  assert.equal(shelf.memory().radioLetters.length,3)
- console.log('Radio: three puzzles, 12 lines, letters, simulated audio scheduling, WAV, navigation, legacy save + bad mask OK')
+ console.log('Radio: three puzzles, 14 lines, letters, simulated audio scheduling, WAV, navigation, legacy save + bad mask OK')
 }
 
 {
  const bak=JSON.parse(read('backup14.json'));await restore(bak)
  assert.equal(box.ctx.memory().prints.length,2);assert.equal(box.ctx.memory().ferries.length,1);assert.equal(box.ctx.memory().radioLetters.length,3)
  assert.equal(box.js('vault.resume'),12)
- let current07=store['shichao.complete.09'];delete store['shichao.complete.09'];delete store['shichao.complete.08'];delete store['shichao.complete.07'];store['shichao.complete.06']=read('local14.json')
+ let current07=store['shichao.complete.10'];delete store['shichao.complete.10'];delete store['shichao.complete.09'];delete store['shichao.complete.08'];delete store['shichao.complete.07'];store['shichao.complete.06']=read('local14.json')
  let boot=screen(0);assert.equal(boot.ctx.memory().prints.join(),'0,5');assert.equal(boot.js('vault.resume'),12)
- assert.equal(store['shichao.complete.06'],read('local14.json'));store['shichao.complete.09']=current07
+ assert.equal(store['shichao.complete.06'],read('local14.json'));store['shichao.complete.10']=current07
  const routes=boot.ctx.connections()
  for(let r of routes){
  boot.ctx.wire(r,true);assert.equal(boot.nodes.text.textContent,r.done?r.found:r.how)
  let n=r.done?r.to:r.from
  boot.nodes.buttons.children[0].click();assert.equal(boot.js('active'),n);boot.ctx.home()
  }
- console.log('v1.4 original exporter, old local key, 12 source routes, no loss of broadcast progress OK')
+ console.log('v1.4 original exporter, old local key, 14 source routes, no loss of broadcast progress OK')
 }
 {
  shelf.setItem('dawn',JSON.stringify({read:[0,1,2],key:true}))
  let snapshot=read('local15.json')
- store['shichao.complete.07']=snapshot;delete store['shichao.complete.09']
+ store['shichao.complete.07']=snapshot;delete store['shichao.complete.10']
  let migrated=screen(0);assert(JSON.parse(migrated.ctx.shelf.getItem('dawn')).key)
  assert.equal(store['shichao.complete.07'],snapshot);delete store['shichao.complete.07']
  assert.equal(migrated.ctx.memory().radioLetters.length,3)
@@ -462,7 +463,7 @@ function screen(n,w=390,h=485){
  studioAtlas=await require('@napi-rs/canvas').loadImage(Buffer.from(shelf.art(6).split(',')[1],'base64'))
  shelf.setItem('negatives',JSON.stringify({photos:[0]}))
  let old=screen(5);old.ctx.frame(40);assert(old.js("s.hour.join()==='6,12,3'&&!$('sub').hidden"))
- delete store['shichao.complete.09'];store['shichao.complete.08']=read('local16.json')
+ delete store['shichao.complete.10'];delete store['shichao.complete.09'];store['shichao.complete.08']=read('local16.json')
  let migrated=screen(0);assert.equal(migrated.js('vault.resume'),4);assert.equal(migrated.ctx.memory().ships.length,6)
  assert.equal(store['shichao.complete.08'],read('local16.json'))
  await restore(JSON.parse(read('backup16.json')))
@@ -542,5 +543,86 @@ function screen(n,w=390,h=485){
  box.ctx.transfer();let file=box.nodes.insert.children[0];file.files=[new Blob([JSON.stringify(safe)])];await file.onchange()
  assert(box.nodes.insert.children.at(-1).textContent.includes('未能辨认'));assert.equal(shelf.memory().postcards.length,4)
  console.log('v1.6 import and storage, real atlas, focus, development, both seats, 2048 glass states, cancel, hints, replay, 4 PNGs, whale and import rejection OK')
+}
+{
+ delete store['shichao.complete.10'];store['shichao.complete.09']=read('local17.json')
+ let m=screen(0)
+ assert.equal(m.ctx.memory().postcards.length,4)
+ assert.equal(store['shichao.complete.09'],read('local17.json'))
+ await restore(JSON.parse(read('backup17.json')))
+ assert.equal(shelf.memory().postcards.length,4)
+ assert.equal(box.ctx.connections().length,14)
+ box.ctx.home();assert(box.nodes.wires.textContent.endsWith('/14'))
+ // Every exposure retains its own focus, including the paired print.
+ let studio=screen(5)
+ studio.ctx.choose(0);studio.ctx.frame(40)
+ studio.tap(...studio.js('[frameBox[0]+frameBox[2]*.21,frameBox[1]+frameBox[3]*.62]'))
+ studio.ctx.choose(3);assert.equal(studio.js('u'),.5)
+ studio=screen(5);studio.ctx.choose(0);assert(studio.js('abs(u-.21)<.001&&abs(v-.62)<.001'))
+ box.nodes.dive.click();assert.equal(box.js('active'),14);box.ctx.guide();box.ctx.closePop()
+ let p=screen(15),ms=0,tick=(n=1)=>{while(n--)p.ctx.frame(ms+=64)}
+ const click=(id,i)=>p.nodes[id].children[i].click(),act=i=>click('acts',i),opt=i=>click('opts',i)
+ const arrive=i=>{
+  for(let n=0;n<230&&p.js('!!way');n++)p.ctx.advance(.05)
+  tick(4);assert(!p.js('way'));assert.equal(p.js('around()'),i)
+ }
+ const pickMap=i=>{
+  act(3);assert.equal(p.nodes.extra.children[0].width,720)
+  p.nodes.extra.children[1].children[i].click();arrive(i)
+ }
+ const snap=file=>fs.writeFileSync(file+'.png',p.stage.toBuffer('image/png'))
+ opt(0);tick(6);snap('submarine');assert.equal(p.js('around()'),0)
+ let pingCount=0
+ p.ctx.Audio=class{constructor(url){assert(url.startsWith('data:audio/mpeg;base64,'))}play(){pingCount++;return Promise.resolve()}pause(){}}
+ p.nodes.sound.click();act(1);assert.equal(pingCount,2)
+ act(0);assert.equal(p.js('s.bag'),0);opt(1)
+ pickMap(1);act(0);assert.equal(p.js('s.bag'),0);assert.equal(p.js('s.lit.length'),0);opt(2)
+ box.ctx.home();assert(box.nodes.read.textContent.includes('潮下夜邮'));box.nodes.read.click()
+ box.ctx.backup();let mid=JSON.parse(await box.ctx.saved.text());assert.equal(mid.resume,14)
+ await restore(mid);box.nodes.read.click();assert.equal(box.js('active'),14)
+ p=screen(15,320,238);tick();assert.equal(p.js('s.bag'),0)
+ let [x,y]=p.js('xy(s.pos)')
+ p.tap(x-48,y+38);assert(p.js('way.id===-1'))
+ let before=p.js('s.pos.join()')
+ p.ctx.holdStory(true);tick(4);assert.equal(p.js('s.pos.join()'),before)
+ p.ctx.holdStory(false);tick(3);assert.notEqual(p.js('s.pos.join()'),before)
+ let ev={pointerId:1,clientX:100,clientY:170},can=p.nodes.world
+ can.onpointerdown(ev);can.onpointerdown({...ev,pointerId:2});can.onpointermove({...ev,clientX:210})
+ assert(p.js('hand.drag&&hand.id===1'));can.onpointercancel(ev);assert(p.js('!hand&&!way'))
+ for(let [n,i] of [3,2,1,4,5,0].entries()){
+  act(2);arrive(i);act(0)
+  assert.equal(p.js('s.lit.length'),n+1);assert.equal(p.js('s.bag'),-1)
+  assert(!p.nodes.veil.hidden);opt(0)
+  if(n<5){assert.equal(p.js('s.bag'),i);opt(1)}
+ }
+ assert.equal(p.nodes.title.textContent,'第四份给谁？');opt(0);assert.equal(shelf.memory().breakfast,0)
+ for(let i=1;i<=2;i++){opt(1);opt(i);assert.equal(shelf.memory().breakfast,i)}
+ opt(2);tick(7);snap('harbour')
+ assert.equal(shelf.memory().deepMail.length,6)
+ for(let [n,i] of [6,7,8].entries()){
+  pickMap(i);act(1);assert.equal(shelf.memory().echoes.length,n+1)
+  if(n===2)assert(p.nodes.prose.textContent.includes('明信片'))
+  opt(0)
+ }
+ p.nodes.book.click()
+ const findExtra=text=>p.nodes.extra.children.find(x=>x.textContent.includes(text))
+ findExtra('换驾驶员').click();assert.equal(p.js('s.cat'),1)
+ findExtra('海底合照').click();assert(p.nodes.extra.children[0].src.startsWith('data:image/png'))
+ const picture=p.ctx.souvenirCanvas();assert.equal(picture.width,1200);assert.equal(picture.height,1500)
+ fs.writeFileSync('dive-photo.png',picture.toBuffer('image/png'));opt(1)
+ box.nodes.next.click();assert.equal(box.js('active'),6)
+ birdAtlas=await require('@napi-rs/canvas').loadImage(Buffer.from(shelf.art(8).split(',')[1],'base64'))
+ let q=screen(7);q.ctx.done();q.ctx.frame(40);q.ctx.journal()
+ q.nodes.extra.children.find(b=>b.textContent.includes('第四份早餐')).click()
+ assert(q.nodes.prose.textContent.includes('三只猫')&&q.nodes.prose.textContent.includes('海盐'))
+ box.ctx.home();box.ctx.backup();let all=JSON.parse(await box.ctx.saved.text())
+ await restore(all);assert.equal(shelf.memory().breakfast,2)
+ for(let extra of [{lit:[1,1]},{bag:0},{pos:[-1,400]},{cat:3},{echo:[4]},{lit:[],end:2}]){
+  const bad=structuredClone(all)
+  bad.chapters.nightdive=JSON.stringify({...JSON.parse(bad.chapters.nightdive),...extra})
+  box.ctx.transfer();let f=box.nodes.insert.children[0];f.files=[new Blob([JSON.stringify(bad)])];await f.onchange()
+  assert(box.nodes.insert.children.at(-1).textContent.includes('未能辨认'));assert.equal(shelf.memory().deepMail.length,6)
+ }
+ console.log('v1.7 import, .09 migration, focus, 6 drops, wrong port, manual travel, pause, auto, sound trigger, 3 scans, 3 endings, poster, 7th night and 6 bad saves OK')
 }
 })().catch(e=>{console.error(e);process.exit(1)})
