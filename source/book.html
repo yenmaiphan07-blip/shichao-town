@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh-CN><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content="#061720"><title>拾潮镇 · 九夜全书 1.6 · 回声灯塔</title>
+<!doctype html><html lang=zh-CN><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content="#061720"><title>拾潮镇 · 九夜全书 1.7 · 借光明信片</title>
 <style>
 :root{color-scheme:dark;--ink:#061922;--line:#edd79243;--gold:#f4cd83;--pale:#fcf0ce;--mist:#99b9ba}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -84,7 +84,7 @@ article.big{width:min(100%,960px)}
 </style></head>
 <body>
 <main id="shelf">
-<section id="jacket"><img id="front" alt="海面上的书长出一座镇子，三只猫坐在岸边"><canvas id="dust"></canvas><div id="name"><span>THE TIDAL ARCHIVE</span><h1>拾潮镇</h1><div>九夜全书 · 1.6</div></div><div id="quote">第一次来，也能叫作回家吗？</div></section>
+<section id="jacket"><img id="front" alt="海面上的书长出一座镇子，三只猫坐在岸边"><canvas id="dust"></canvas><div id="name"><span>THE TIDAL ARCHIVE</span><h1>拾潮镇</h1><div>九夜全书 · 1.7</div></div><div id="quote">第一次来，也能叫作回家吗？</div></section>
 <section id="book"><div class="eyebrow" id="status">拾潮镇　·　九夜全书</div><h2>今夜，从哪里出发？</h2><div id="entry"><small>九夜可以连着走，也能任选一夜。</small><button id="old">读入旧存档 ›</button></div><div id="lead"><button class="hot" id="read">从第一夜开始</button><button id="jump">直接去第七夜</button></div><div id="sidebooks"><button id="press"><span>✣　潮印铺</span><small id="pcount"></small></button><button id="moth"><span>✧　月光验票员</span><small id="mcount"></small></button><button id="bay"><span>☾　两岸一步</span><small id="marksBay"></small></button><button id="shift"><span>✦　失物夜班室</span><small id="receipt"></small></button></div><div id="switchboard"><button id="radio">潮间电台</button><button id="wires">接线簿</button></div><nav id="volumes" aria-label="选择分卷"></nav><div id="titles"></div><nav id="extras"><button id="case">行李箱</button><button id="cinema">放映厅</button><button id="atlas">画册</button><button id="lore">镇志</button><button id="more">存档</button></nav><small id="foot" style="display:block;margin-top:9px"></small></section>
 </main>
 <section id="reader" hidden><div id="bar"><button id="home">‹ 全书</button><button id="current">第一夜</button><button id="hint">指引</button><button id="next">下一夜 ›</button></div><div id="page"></div></section>
@@ -100,14 +100,14 @@ const ins=[
 '已带着钥匙到达？点「用第一夜的钥匙」可以直接去灯塔。也可以变换潮位捡齐三封信，退到 10 以下取钥匙。到灯塔模仿敲门的节奏，再去海底邮局取挂号信。开门后有三种选择。\n\n回信会保留在本机。三个结局可以分别读完。',
 '按住箭头跑，点金色光点调查。跳起来捉鱼，「闻一闻」能指路。乘车可以跳站。手记里的车票会带你去下一处。\n\n打出麦穗、鲸歌、星光三枚票孔，去尽头站选择一种走法。留意车站行李箱里的提示。鲸骨滩的邮筒里可以写下一个站名。',
 '如果你在第三夜敲过风铃，信箱里有一段旧曲。\n\n先选八个音，白猫会接手第一段。再弹八个音，试着让每一组的两拍中有一拍满足规则。点「指路」找金边琴键。四盏灯亮了，听完合奏，捡起车票。\n\n也可以听白猫的信。完整的四行诗能还原旋律，半首可以续写。',
-'移动时间滑杆，再沿画面拖动取景框。时间与位置都合适时，按快门。底片要用手指来回擦拭才会显影。\n\n每处场景还藏有另一张相片。拍完三张主片，记得翻相册的最后一页。',
+'手记里可玩「借光明信片」。从内到外转动三个环，将光送到外侧的星星。再点指路可以代转。\n\n移动时间滑杆，再沿画面拖动取景框。时间与位置都合适时，按快门。底片要用手指来回擦拭才会显影。\n\n每处场景还藏有另一张相片。拍完三张主片，记得翻相册的最后一页。',
 '点击方格中的铜镜换向。光碰到镜面会转九十度，经过棱镜会分成两路。让所有收光的星同时亮起。卡住时可以请白猫帮忙。\n\n四张海图都点亮后，挑选寄送方式。集齐前五夜的纪念物，还有一封只属于这一趟旅程的信。',
 '点金圈或画一条线，纸船就能循着风航行。收齐铜牌、晾衣绳和种子，在航海袋里读零号住户的回邮。\n\n点「让风领航」可以自动去捞一件。三条蓝鱼还知道一件面包房的秘密，去第八夜翻手记能找到它们的曲子。',
 '每一列是一拍。点高处音就高，点低处音就低。再点同一颗水滴，能把这一拍擦掉。完成一首后点「落雨」。点一次「提示」看金环，点两次请白猫填好。\n\n三场雨结束后，给花取名字、收入花匣。第三、四、七夜留下的曲子，可以在手记里找回。',
 '从任一角落开始，沿外圈顺时针或逆时针连接八座岛，最后去中央。每一步可以点选，也能一笔划过。想让白猫替你走一步，连点两次「白猫指路」。\n\n点房屋重温往事，或交换它们的位置。「一起走」能让三只猫踩着第八夜的旋律过桥。零号有三个结局。试试把自己铺的路存成一张会动的明信片。']
-const storageKey='shichao.complete.08',keys=['dawn','shichao7.v1','TideTown.iii.rail.3','tidetown.iv.duet.1','negatives','lenses','windmail','rainbox','doorzero','nightshift','twinbay','moonticket','tidepress','tidalradio']
+const storageKey='shichao.complete.09',keys=['dawn','shichao7.v1','TideTown.iii.rail.3','tidetown.iv.duet.1','negatives','lenses','windmail','rainbox','doorzero','nightshift','twinbay','moonticket','tidepress','tidalradio']
 let volume=0;let vault={last:-1,chapters:{}},available=true,active=-1,live=null,vid=null,lock=false
-try{let raw=JSON.parse(localStorage.getItem(storageKey)||localStorage.getItem('shichao.complete.07')||localStorage.getItem('shichao.complete.06')||localStorage.getItem('shichao.complete.05')||localStorage.getItem('shichao.complete.04')||localStorage.getItem('shichao.complete.03')||localStorage.getItem('shichao.complete.02')||localStorage.getItem('shichao.complete.01')||'null');if(raw&&raw.chapters)vault=raw;localStorage.setItem(storageKey,JSON.stringify(vault))}catch{available=false}
+try{let raw=JSON.parse(localStorage.getItem(storageKey)||localStorage.getItem('shichao.complete.08')||localStorage.getItem('shichao.complete.07')||localStorage.getItem('shichao.complete.06')||localStorage.getItem('shichao.complete.05')||localStorage.getItem('shichao.complete.04')||localStorage.getItem('shichao.complete.03')||localStorage.getItem('shichao.complete.02')||localStorage.getItem('shichao.complete.01')||'null');if(raw&&raw.chapters)vault=raw;localStorage.setItem(storageKey,JSON.stringify(vault))}catch{available=false}
 function persist(){if(available)try{localStorage.setItem(storageKey,JSON.stringify(vault))}catch{available=false}}
 const state=i=>{try{return JSON.parse(vault.chapters[keys[i]]||'{}')||{}}catch{return {}}}
 function progress(){const [a,b,c,d,e,f,r,h,j]=keys.map((_,i)=>state(i))
@@ -147,7 +147,7 @@ function scoreOf(order){return order.slice(0,7).map(i=>[3,1,5,2,4,3,5,1,4,2,5,3]
 function memory(){
  let [a,b,c,d,e,f,r,h,j]=keys.map((_,i)=>state(i))
  let duet=d.lastDuet||(d.letters||[]).find(x=>x.length===16)||[]
- return {ships:a.beacon?.win||[],beaconSong:a.beacon?.song||[],radioScore:state(13).posted||[],radioLetters:state(13).heard||[],prints:state(12).collected||[],ferries:state(12).ferries||[],moonScore:state(11).saved?.length===12?scoreOf(state(11).saved):[],moonSecret:!!state(11).secret,bayLetters:state(10).bottles||[],receipts:state(9).stamps||[],marks:progress(),address:c.address||c.flags?.lastStop||'',reply:b.note||'',star:c.flags?.star||'',duet,motif:c.motif||[],end:c.ends?.[0],lens:e.choice||'',extras:(e.photos||[]).length,fish:c.fish?.length||0,lamp:c.flags?.lamp,night:a.night||1,returning:!!f.ends?.length,post:f.address||'',note:f.note||'',seed:!!r.read,bread:r.fish?.length===3,flower:h.flower||'',rain:h.tune||[],town:j.town||'拾潮镇',lastDoor:j.current,opened:j.ends?.length>0}
+ return {postcards:e.glass?.sent||[],catSeal:e.glass?.stamp||0,ships:a.beacon?.win||[],beaconSong:a.beacon?.song||[],radioScore:state(13).posted||[],radioLetters:state(13).heard||[],prints:state(12).collected||[],ferries:state(12).ferries||[],moonScore:state(11).saved?.length===12?scoreOf(state(11).saved):[],moonSecret:!!state(11).secret,bayLetters:state(10).bottles||[],receipts:state(9).stamps||[],marks:progress(),address:c.address||c.flags?.lastStop||'',reply:b.note||'',star:c.flags?.star||'',duet,motif:c.motif||[],end:c.ends?.[0],lens:e.choice||'',extras:(e.photos||[]).length,fish:c.fish?.length||0,lamp:c.flags?.lamp,night:a.night||1,returning:!!f.ends?.length,post:f.address||'',note:f.note||'',seed:!!r.read,bread:r.fish?.length===3,flower:h.flower||'',rain:h.tune||[],town:j.town||'拾潮镇',lastDoor:j.current,opened:j.ends?.length>0}
 }
 window.shelf={getItem:k=>vault.chapters[k]||null,setItem(k,v){if(!keys.includes(k))return;vault.chapters[k]=v;persist()},art,memory,scoreOf,plates,trunk,seventh,go:i=>openChapter(i)}
 function el(tag,parent,text,cls){let x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;parent.append(x);return x}
@@ -184,7 +184,7 @@ function renderMenu(){
  let pic=[i,0,0,176,140],o=imgs[i]||(imgs[i]=new Image());if(!o.src)o.src=data.thumbs[i]
  const draw=()=>{if(o.naturalWidth)p.getContext('2d').drawImage(o,...pic.slice(1),0,0,140,112)}
  if(o.complete)draw();else o.addEventListener('load',draw,{once:true})
- el('span',b,nums[i],'ordinal');let desc=el('span',b,'','desc');el('b',desc,n);el('small',desc,i===0&&state(0).key?'回声灯塔 · 已接回 '+(state(0).beacon?.win?.length||0)+' / 6 艘船':tags[i]);el('span',b,done[i]?'✦':'›','tag')
+ el('span',b,nums[i],'ordinal');let desc=el('span',b,'','desc');el('b',desc,n);el('small',desc,i===4?'借光明信片 · 已寄 '+(state(4).glass?.sent?.length||0)+' / 4 张':i===0&&state(0).key?'回声灯塔 · 已接回 '+(state(0).beacon?.win?.length||0)+' / 6 艘船':tags[i]);el('span',b,done[i]?'✦':'›','tag')
  })
  $('foot').textContent=available?'自动保存在当前浏览器。换设备前可导出进度。':'当前只能临时保存。离开前请在「存档」里导出进度。'
 }
@@ -209,6 +209,7 @@ function guide(){if(active===13)return popup('潮间电台　/　调音卡','把
 function connections(){
  const m=memory(),row=(from,to,what,how,found,done)=>({from,to,what,how,found,done})
  return [
+ row(4,5,'借光明信片 → 鲸背港','第五夜手记进入借光明信片，接通三个玻璃环。寄完前三张，再寄第四张。','第六夜手记里，多了一封从鲸背港寄回的信。',m.postcards.length===4),
  row(0,5,'回声灯塔 → 鲸背邮局','第一夜收下钥匙，登塔接回六艘船。','去第六夜手记，看看是谁送来了第七张回执。',m.ships.length===6),
  row(0,13,'灯芯里的曲子 → 潮间电台','第一夜登塔接回三艘船，在船册里自由发报，写满八盏后寄出。','潮间电台选择「换曲」或「手记 → 选曲调速」，取回灯塔回声。',m.beaconSong.length===8),
  row(13,7,'潮间电台 → 雨声温室','在电台点「录音」，把一段曲子寄到温室。','打开第八夜的手记，试听电台寄来的八拍。',m.radioScore.length===8),
@@ -321,6 +322,16 @@ function transfer(){
  if(fields.some(x=>!Array.isArray(a[x])))throw Error()
  const list=(a,n)=>Array.isArray(a)&&a.every(x=>Number.isInteger(x)&&x>=0&&x<n)&&a.length===new Set(a).size
  const tune=a=>Array.isArray(a)&&a.length===8&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=5)
+ if(k==='negatives'&&a.glass!==undefined){
+  let g=a.glass,idx=(v,n)=>Number.isInteger(v)&&v>=0&&v<n
+  if(!g||!list(g.sent,4)||typeof g.on!=='boolean'||!idx(g.page,4)||!idx(g.stamp,3)||!Array.isArray(g.turns)||g.turns.length!==4)throw Error()
+  if((g.page===3||g.sent.includes(3))&&![0,1,2].every(i=>g.sent.includes(i)))throw Error()
+  if(![g.best,g.moves].every(a=>Array.isArray(a)&&a.length===4&&a.every(n=>idx(n,1000000))))throw Error()
+  let targets=[[0,1,2],[2,0,1],[6,0,7],[4,3,5]]
+  g.turns.forEach((r,i)=>{
+   if(!Array.isArray(r)||r.length!==3||!r.every(v=>idx(v,8))||!!g.best[i]!==g.sent.includes(i)||r.every((v,j)=>targets[i][j]===v)&&(!g.best[i]||g.moves[i]<g.best[i]))throw Error()
+  })
+ }
  if(k==='dawn'){
  if(!list(a.read,3))throw Error()
  if(a.beacon!==undefined){
@@ -381,7 +392,7 @@ function reconstruct(n,r){
  }catch{el('p',slot,'未能辨认这个文件。请选由本书导出的进度文件。')}}
 }
 function backup(){
- let href=URL.createObjectURL(new Blob([JSON.stringify({version:'shichao.nine.1',last:vault.last,resume:vault.resume,chapters:vault.chapters})],{type:'application/json'})),a=el('a',slot,'保存拾潮镇进度');a.href=href;a.download='拾潮镇_九夜进度_v1.6.json';a.click();setTimeout(()=>URL.revokeObjectURL(href),180000)
+ let href=URL.createObjectURL(new Blob([JSON.stringify({version:'shichao.nine.1',last:vault.last,resume:vault.resume,chapters:vault.chapters})],{type:'application/json'})),a=el('a',slot,'保存拾潮镇进度');a.href=href;a.download='拾潮镇_九夜进度_v1.7.json';a.click();setTimeout(()=>URL.revokeObjectURL(href),180000)
 }
 $('old').onclick=transfer;$('dismiss').onclick=closePop;$('home').onclick=home;$('next').onclick=()=>active===13?openChapter(7):active===12?openChapter(4):active===11?openChapter(7):active===10?openChapter(6):active===9?openChapter(8):active===8?trunk():openChapter(active+1)
 $('hint').onclick=guide;$('case').onclick=trunk;$('current').onclick=guide;$('cinema').onclick=()=>show();$('atlas').onclick=()=>browse();$('more').onclick=transfer

@@ -38,6 +38,8 @@ main{width:min(100%,84vh,690px)}
  header{padding:6px 8px 8px}#where{font-size:15px}#where span{font-size:10px}header button{padding:4px 8px;font-size:12px}
  #story{font-size:14px;line-height:1.56}#acts button{min-height:39px;padding:4px 7px;font-size:13px}
 }
+#acts{gap:5px}#acts button{padding:8px 10px;min-height:44px}
+@media(max-width:365px){#acts button{padding:6px 7px;letter-spacing:0}}
 </style></head>
 <body><main><div id="stage"><canvas id="world" aria-label="拾潮镇"></canvas><header><div id="where"></div><nav><button id="sound" aria-label="开关声音">♫</button><button id="book">手记</button></nav></header><div id="toast" role="status"></div></div>
 <footer><div id="story"></div><div id="controls" hidden></div><div id="acts"></div><small id="sub"></small></footer></main>
@@ -96,7 +98,7 @@ window.beforeLeave=()=>{save();cancelAnimationFrame(anim);audio?.close()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')done()})
 let storyHeld=false
 function syncStory(){
- lastPaint=0
+ lastPaint=0;prismDrag=drag=null
  if(audio&&playing){
  let action=(document.hidden||storyHeld)?'suspend':'resume'
  if(audio.state!=='closed')audio[action]().catch(()=>{})
@@ -120,7 +122,7 @@ function spark(x,y,n=14,c=gold){for(let i=0;i<n;i++)glints.push({x,y,dx:(Math.ra
 function stars(g,w,h,n=72,z=t){for(let i=0;i<n;i++){let r=.72+sin(z*1.8+i)*.46;if(i%10===0)star(g,w*rnd(i),h*rnd(i+110),2*r,pale);else disk(g,w*rnd(i),h*rnd(i+110),r,'#ffffdfaa')}}
 function fish(g,x,y,s,z,c=gold){g.save();g.translate(x,y);g.scale(s,s);g.rotate(.13*sin(3*z));let h=6+2*sin(z*9)
  path(g,[[-8,0],[-17,-h],[-14,0],[-17,h]],c);path(g,[[-11,0],[0,-12,13,0],[0,11,-11,0]],c);disk(g,6,-1,1.3,dark);stroke(g,-4,-2,-4,2,'#a65937',1.4);g.restore()}
-function boat(g,x,y,s,c='#f6e9c1'){g.save();g.translate(x,y);g.rotate(.09*sin(2*t+x));g.scale(s,s);path(g,[[-23,-9],[-6,-5],[0,-18],[9,-5],[23,-9],[13,2],[-12,2]],c);path(g,[[-21,-8],[9,-2],[-11,1]],'#bf7e53');path(g,[[0,-18],[-2,-5],[9,-5]],'#e1ba81');g.restore()}
+function boat(g,x,y,s,c='#f6e9c1',clock=t){g.save();g.translate(x,y);g.rotate(.09*sin(2*clock+x));g.scale(s,s);path(g,[[-23,-9],[-6,-5],[0,-18],[9,-5],[23,-9],[13,2],[-12,2]],c);path(g,[[-21,-8],[9,-2],[-11,1]],'#bf7e53');path(g,[[0,-18],[-2,-5],[9,-5]],'#e1ba81');g.restore()}
 function whale(g,x,y,k,z){
  g.save();g.translate(x,y);g.scale(k,k);g.rotate(.08*sin(z))
  let h=12*sin(z*2),c=grad(g,-50,24,'#d2fffaed','#266586ee')
@@ -166,6 +168,11 @@ function tram(g,x,y,s,z,wh=0){
 
 
 const K='negatives',s=get(K)||{photos:[],room:0,hour:[6,12,3],choice:'',done:false,subject:0}
+// 旧档可能只记下底片编号
+s.photos=[...new Set(s.photos)].filter(i=>Number.isInteger(i)&&i>=0&&i<6)
+s.hour=[6,12,3].map((h,i)=>Number.isInteger(s.hour?.[i])?clamp(s.hour[i],0,23):h)
+s.room=[0,1,2].includes(s.room)?s.room:0
+s.subject=+!!s.subject
 const melody=[2,4,1,2,0,-1,4,5,3,-1,0,2],tempo=.87
 const img=new Image(),art=new Image()
 const scenes=['停业的暗房','雨后的盐花巷','钟楼机芯']
@@ -180,6 +187,7 @@ const shots=[
 let u=.5,v=.5,drag=null,room=s.room,frameBox=null,mode='camera',focusHint=false,auto=0,savedFrame=null,flash=0,expose=0,carry=0
 const chosen=()=>s.room+(s.subject?3:0),info=()=>shots[chosen()]
 ctrl.hidden=false
+$('sub').setAttribute('aria-live','polite')
 let row=el(ctrl,'div',null,'slider')
 let hour=el(row,'span','时间'),slider=el(row,'input'),number=el(row,'span')
 slider.type='range';slider.min=0;slider.max=23;slider.step=1;slider.setAttribute('aria-label','拍摄小时')
@@ -187,13 +195,15 @@ let count=()=>s.photos.filter(x=>x<3).length
 function dist(){let d=abs(info().h-s.hour[s.room]);return min(d,24-d)}
 function near(){return hypot(u-info().u,(v-info().v)*.5)}
 function note(){
+ $('sub').hidden=false
  let i=info(),q=dist(),hit=near()<.103
  number.textContent=String(s.hour[s.room]).padStart(2,'0')+' 时'
  $('sub').textContent=q>0?(q<=2?'底片发热了。再调一点时间。':'拖动时间刻度，找出藏在画里的东西。'):hit?'合焦　·　可以按快门了。':'时间对了。把方框移到发光的影子上。'
 }
 slider.oninput=()=>{s.hour[s.room]=+slider.value;note();save();if(!dist())bell(4);else tone(143+7*slider.value,.17,.041)}
 function choose(i){
- done();mode='camera';s.room=i%3;s.subject=+(i>=3);slider.value=s.hour[s.room];ctrl.hidden=false;u=.5;v=.5;focusHint=false;save()
+ lens.on=false;prismDrag=null;can.setAttribute('aria-label','照相馆取景器')
+ done();drag=null;mode='camera';s.room=i%3;s.subject=+(i>=3);slider.value=s.hour[s.room];ctrl.hidden=false;u=.5;v=.5;focusHint=false;save()
  head('明天照相馆　/　'+s.photos.length+' · 6',scenes[s.room])
  let b=[['按快门',shoot],['调焦帮手',assist],['换景',journal]]
  if(count()===3)b.unshift([s.done?'重拍合照':'拍张合照',gather])
@@ -203,9 +213,9 @@ function assist(){if(dist()){s.hour[s.room]=info().h;slider.value=info().h;toast
  else{focusHint=true;u=info().u;v=info().v;toast('快门已准备好。');bell(4)}
  note();save()}
 function pos(e){let [x,y]=pointer(e),[l,b,w,h]=frameBox;u=clamp((x-l)/w,.04,.96);v=clamp((y-b)/h,.07,.93);note()}
-can.onpointerdown=e=>{if(mode!=='camera'||!frameBox)return;drag=e.pointerId;can.setPointerCapture(drag);pos(e)}
-can.onpointermove=e=>{if(drag===e.pointerId)pos(e)}
-can.onpointercancel=can.onpointerup=()=>drag=null
+can.onpointerdown=e=>{if(mode==="glass")return glassDown(e);if(storyHeld||!veil.hidden||drag!==null||mode!=='camera'||!frameBox)return;drag=e.pointerId;can.setPointerCapture(drag);pos(e)}
+can.onpointermove=e=>{if(mode==="glass")return glassMove(e);if(drag===e.pointerId)pos(e)}
+can.onlostpointercapture=can.onpointercancel=can.onpointerup=e=>{if(mode==='glass')return glassUp(e);if(e.pointerId===drag)drag=null}
 function photo(g,id,z,mood=1){
  let j=id%3,p=shots[id]
  g.drawImage(img,0,j*512+4,1024,504,0,0,1024,504)
@@ -227,13 +237,14 @@ function photo(g,id,z,mood=1){
  g.restore()
 }
 function draw(dt){
+ if(mode==='glass')return paintGlass(dt)
  rect(g,0,0,W,H,grad(g,0,H,'#142931','#051727'))
  if(mode==='group'){groupFrame(g,W,H,t);auto+=dt
  if(auto>=8&&carry!==2&&carry!==3){if(!s.choice)s.choice='右';carry=3;s.done=true;flash=.95;chord();save();welcome()}
  if(s.done&&auto>8.8&&carry===3){carry=2;result()}
  return}
  let w=W-18,h=w*504/1024,top=max(68,(H-h)*.28),cx=W*.5,r=min((H-top-h-24)*.475,W*.225)
- if(r<27){h=min(h,H-100);r=0}
+ if(r<27){h=max(40,min(h,H-top-8));r=0}
  frameBox=[9,top,w,h];rect(g,6,top-3,w+6,h+6,'#9a7b4a')
  let id=chosen(),z=max(0,1-dist()/3)
  g.save();g.translate(9,top);g.scale(w/1024,h/504);photo(g,id,t,z);g.restore()
@@ -258,7 +269,7 @@ function printCanvas(i){
 }
 function develop(i){
  pop('暗房　/　显影盘','让相纸见光','用手指来回擦拭这张底片，或者按下方的显影杆。',[])
- let plate=el(extra,'canvas');plate.width=640;plate.height=315;plate.style.width='100%';plate.style.maxHeight='none'
+ let plate=el(extra,'canvas');plate.width=640;plate.height=315;plate.style.touchAction='none';plate.style.width='100%';plate.style.maxHeight='none'
  let a=plate.getContext('2d'),p=printCanvas(i),cells=new Set(),down=null
  function reveal(){let n=cells.size
  a.drawImage(p,0,0,640,315)
@@ -268,8 +279,8 @@ function develop(i){
  }
  function rub(e){let r=plate.getBoundingClientRect(),x=floor((e.clientX-r.left)/r.width*18),y=floor((e.clientY-r.top)/r.height*9)
  for(let X=max(0,x-2);X<=min(17,x+2);X++)for(let Y=max(0,y-2);Y<=min(8,y+2);Y++)cells.add(Y*18+X);reveal()}
- plate.onpointerdown=e=>{down=e.pointerId;plate.setPointerCapture(down);rub(e)}
- plate.onpointermove=e=>{if(e.pointerId===down)rub(e)};plate.onpointerup=plate.onpointercancel=()=>down=null
+ plate.onpointerdown=e=>{if(down!==null)return;down=e.pointerId;plate.setPointerCapture(down);rub(e)}
+ plate.onpointermove=e=>{if(e.pointerId===down)rub(e)};plate.onpointerup=plate.onpointercancel=plate.onlostpointercapture=e=>{if(e.pointerId===down)down=null}
  opts($('opts'),[['推动显影杆',()=>{let n=cells.size;for(let i=0;i<162&&cells.size<n+34;i++)cells.add((i*67)%162);bell(floor(n/25));reveal()}],['重拍',done]])
  reveal()
 }
@@ -284,8 +295,11 @@ function revisit(i){
  pop(p.label+'　/　'+String(p.h).padStart(2,'0')+' 时',p.title,txt,a)
  extra.append(printCanvas(i))
 }
-function journal(){
+function journal(fromGlass=false){
+ if(mode==='glass'&&fromGlass!==true)return glassBook()
+ drag=null
  pop('明天照相馆　/　'+s.photos.length+' · 6','六格底片','每个地方的同一天里，都有两张不同的相片。拍齐前三张，就能拍合照。',[['回到取景器',()=>choose(chosen())]])
+ btn(extra,'借光明信片　·　'+lens.sent.length+'/4',()=>glassEnter(),'gold')
  for(let i=0;i<6;i++){let n=i,yes=s.photos.includes(i)
  btn(extra,(yes?'✦　':'○　')+scenes[i%3]+'　·　'+(i>2?'加印':'底片')+'　'+shots[i].label,()=>yes?revisit(n):choose(n))}
  btn(extra,'去潮印铺　·　印样 '+mem.prints.length+'/6',()=>library.go(12))
@@ -296,7 +310,7 @@ function journal(){
 function gather(){
  pop('照相馆　/　最后一格','拍照的也要入镜','快门线太短，灰猫跑不回来。\n\n'+(mem.marks[3]?'你把昨夜的八秒钟接到快门上。':'白猫先借给你八秒钟。第四夜里还能亲手弹出一段。')+'\n\n按下快门后，点左边或右边的空位，把灰猫叫过来。',[['按下延时快门',countdown],['先逛逛',journal]])
 }
-function countdown(){done();mode='group';ctrl.hidden=true;auto=0;carry=0;save()
+function countdown(){lens.on=false;can.setAttribute('aria-label','为灰猫选一个空位');done();mode='group';ctrl.hidden=true;auto=0;carry=0;save()
  head('明天照相馆　/　自拍','合照里少了一只猫')
  ui('挑一处空位，给灰猫留个地方。','八秒后它会跑进去。也可以直接选位置。',[['留在左边',()=>seat('左')],['留在右边',()=>seat('右')]])
  can.onclick=e=>{if(mode==='group'&&auto<8)seat(pointer(e)[0]<W/2?'左':'右')}
@@ -304,9 +318,13 @@ function countdown(){done();mode='group';ctrl.hidden=true;auto=0;carry=0;save()
 function seat(x){s.choice=x;save();bell(3);carry=1;ui('你拍了拍'+x+'边的空位。','灰猫正在跑来。',[['立即拍下',()=>{auto=7.92}]])}
 function welcome(){head('合照已洗好　/　全家福','这一次，谁都没有缺席。');ui('凳子还温着，镜头后面空了。','新的相片已放入行李箱。',[['翻到背面',result],['再拍一次',countdown],['去寄小镇',()=>library.go(5)]])}
 function result(){
- pop('第五夜　/　相片背面','致下一位客人','你在照片背后摸到三条压痕。\n\n灰猫说，每一条都是邮差鲸走过的路。如今海水退了，最后一段路得用光来铺。\n\n'+(s.photos.length===6?'六张底片叠起来，恰好显出镇子背面那盏一直朝外亮着的灯。':'相册里还有几处空白。灰猫留下了一小卷加印用的胶片。'),[['第六夜　·　出发',()=>library.go(5)],['看相册',journal],['留下',done]])
+ pop('第五夜　/　相片背面','致下一位客人','你在照片背后摸到三条压痕。\n\n灰猫说，每一条都是邮差鲸走过的路。如今海水退了，最后一段路得用光来铺。\n\n'+(s.photos.length===6?'六张底片叠起来，恰好显出镇子背面那盏一直朝外亮着的灯。':'相册里还有几处空白。灰猫留下了一小卷加印用的胶片。'),[['第六夜　·　出发',()=>library.go(5)],['借光明信片',()=>glassEnter()],['看相册',journal],['留下',done]])
 }
 function groupFrame(g,w,h,z){
+ if(h<.60*w+108){
+  let full=.60*w+108,r=h/full
+  g.save();g.translate((w-r*w)/2,0);g.scale(r,r);groupFrame(g,w,full,z);g.restore();return
+ }
  g.drawImage(img,0,4,1024,504,0,h*.14,w,w*.492)
  let y=h*.14+w*.435,k=w/465
  rect(g,0,y,w,h-y,grad(g,y,h,'#493123','#071624'))
@@ -320,8 +338,240 @@ function groupFrame(g,w,h,z){
  if(expose!==floor(auto)+1){expose=floor(auto)+1;bell(mem.duet.length?mem.duet[expose-1]-1:(expose+2)%7)}}
  if(flash>0){rect(g,0,0,w,h,'rgba(255,255,240,'+flash+')');flash-=.042}
 }
-img.onload=()=>{choose(chosen());start()
- if(!s.photos.length)pop('第五夜　/　钟楼街 12 号','明天照相馆','门上挂着一张营业告示。\n\n「为没来得及拍照的昨天补拍。请带上当时的时间。」\n\n柜台上放着三张未曝光的底片。第一张背面写着，凌晨四点，暗房红灯的右下方。',[['拿起相机',done]])}
+// 借光明信片。每个玻璃环的一条沟从内边缘通向外边缘。
+// 第 i 环只能带动外侧的环，保证从内向外总能解开。
+const panes=[
+ {name:'鱼的屋檐',seal:'盐花巷',path:[1,1,-1],start:0,mesh:[0,0],sky:['#102c43','#bc7759'],ink:'#ffcc80',verse:'鱼把伞借给了雨。',letter:'盐花巷最后一把伞收起来了。鱼却不肯走。\n\n它在等屋檐滴完最后一滴水，才好把那一声很轻的「咚」装进信封。'},
+ {name:'倒行的车票',seal:'零号站',path:[-2,1,2],start:2,mesh:[1,0],sky:['#131738','#8975a8'],ink:'#dac2ff',verse:'空座位也买了一张返程票。',letter:'灰猫在站台上等一张空座位。车来了，座位上搁着一只睡着的纸船。\n\n「别叫醒它。」售票员蹑手蹑脚地在甲板上夹了一个小孔。海水一点也没漏进去。'},
+ {name:'半封退潮信',seal:'回声塔',path:[2,-1,-2],start:6,mesh:[0,-1],sky:['#062335','#378d97'],ink:'#95f9dc',verse:'海把回信写在了沙子的背面。',letter:'黑猫把退潮留下的半封信叼回家，晾在炉子边。纸一干，字就跑光了。\n\n第二天，它把信纸泡回海里。\n「我明天还来。」\n「你昨天也这么说。」'},
+ {name:'寄往鲸背的光',seal:'鲸背港',path:[-1,2,2],start:4,mesh:[-1,1],sky:['#181c45','#cc7167'],ink:'#ffb59f',verse:'请把灯留在海面，给晚归的鲸。',letter:'鲸背上多出了一间小小的照相馆。灰猫蹲在门槛上，两只前爪比了个取景框。\n\n「再靠近一点。」\n\n海平线向前挪了一寸。'}
+]
+const quiet=window.matchMedia?.('(prefers-reduced-motion: reduce)')
+const starts=[[6,0,4],[4,4,3],[4,3,2],[6,6,1]]
+const lens=s.glass??={on:false,page:0,turns:starts.map(row=>row.slice()),sent:[],stamp:0,moves:[0,0,0,0],best:[0,0,0,0]}
+const wrap=n=>(n+80)%8,glass=()=>panes[lens.page],glassNames=['内','中','外']
+let shownTurns=[],hintRing=-1,prismDrag=null,afterLight=0
+function aim(i){
+ let p=panes[i],a=[p.start]
+ for(let k of p.path)a.push(wrap(a.at(-1)+k))
+ return a
+}
+function connected(i=lens.page){
+ let a=aim(i),k=lens.turns[i].findIndex((n,j)=>n!==a[j])
+ return k<0?3:k
+}
+function glassEnter(i=lens.page){
+ if(i===3&&lens.sent.length<3)return
+ done();mode='glass';drag=prismDrag=null;ctrl.hidden=true;can.setAttribute('aria-label','三层玻璃环。可用下方内、中、外环按钮转动。')
+ lens.on=true;lens.page=i;shownTurns=lens.turns[i].slice();hintRing=-1;afterLight=0
+ save();glassUI()
+}
+// 先扣掉内环造成的联动，每层再选较短的转向。
+function par(i){
+ let carry=0,total=0
+ aim(i).slice(0,3).forEach((n,j)=>{
+  let d=wrap(n-starts[i][j]-carry)
+  total+=min(d,8-d);carry=d*(panes[i].mesh[j]||0)
+ })
+ return total
+}
+function replayGlass(){
+ let i=lens.page
+ if(connected()<3&&lens.moves[i]>0)return pop('借光明信片　/　重试',glass().name,'本张回到起点。其他明信片、投递记录和最佳成绩都会保留。',[['继续当前光路',done],['重新开始',restartGlass]])
+ restartGlass()
+}
+function restartGlass(){
+ let i=lens.page
+ lens.turns[i]=starts[i].slice();lens.moves[i]=0;glassEnter(i)
+}
+function glassUI(){
+ let p=glass(),i=lens.page,k=connected()
+ head('借光明信片　/　0'+(i+1)+' · 4',p.name)
+ if(k===3)return ui(p.verse,'已投递 · '+lens.moves[i]+' 格　最佳 '+lens.best[i]+' 格'+(lens.best[i]===par(i)?'　✦ 金星戳':'　目标 '+par(i)),[['读信',glassRead],['存图',cardView],[lens.sent.length<4?'下一张':'去鲸背',()=>lens.sent.length<4?glassEnter(panes.findIndex((_,j)=>!lens.sent.includes(j))):library.go(5)],['手记',glassBook]])
+ let d=wrap(aim(i)[k]-lens.turns[i][k]),hint=glassNames[k]+'环'+(d>4?'逆':'顺')+'时针转 '+min(d,8-d)+' 格'
+ let note=['由内向外接光，点转或沿环滑动。','内环带着中环一起转。','中环转动，外环反着转。','内带中反转，中带外同转。'][i]
+ ui(hintRing<0?note:hint+'。再点「代转」接通。',k+' / 3　·　'+(k?'接着转'+glassNames[k]+'环':'对齐中心光线和内环圆孔')+'　·　已转 '+lens.moves[i]+' 格',
+ [...glassNames.map((n,j)=>[n+'环',()=>spinGlass(j,1),j===k?'gold':'']),[hintRing<0?'指路':'代转',glassHelp,'']])
+}
+function glassHelp(){
+ let k=connected();if(k===3)return
+ if(hintRing===k){let n=wrap(aim(lens.page)[k]-lens.turns[lens.page][k]);spinGlass(k,n>4?n-8:n);return}
+ hintRing=k;glassUI()
+}
+function spinGlass(j,n){
+ if(mode!=='glass'||!veil.hidden||storyHeld||connected()===3||!n)return
+ let i=lens.page,a=lens.turns[i],before=connected();lens.moves[i]=min(999999,lens.moves[i]+abs(n))
+ a[j]=wrap(a[j]+n)
+ if(j<2)a[j+1]=wrap(a[j+1]+n*glass().mesh[j])
+ hintRing=-1
+ let k=connected()
+ if(k===3){add(lens.sent,i);lens.best[i]=min(lens.moves[i],lens.best[i]||Infinity);afterLight=1;chord()}
+ else if(k>before)bell(k+1)
+ else tone(220,.14,.025,145)
+ save();glassUI()
+}
+function glassBook(){
+ prismDrag=null
+ pop('照相馆　/　已投递 '+lens.sent.length+' · 4','借一盏光','每片玻璃上都有一段弯路。让亮线从中心接上每一层的小圆孔，直到外侧的星星。点一下顺转一格，沿环滑动可以倒转。键盘 1、2、3 转环，配合 Shift 倒转。\n\n换片保留角度。用最少格数接通能在明信片上印一枚金星。点下方重试，只重置本张光路，已寄出的信和最佳成绩保留。',[['回取景器',()=>choose(chosen())],['继续',done]])
+ let i=lens.page
+ btn(extra,'重试本张　·　已转 '+lens.moves[i]+' 格 / 最少 '+par(i)+' 格',replayGlass)
+ if(lens.sent.includes(i)&&connected()<3)btn(extra,'取回寄出的原片',()=>{lens.turns[i]=aim(i).slice(0,3);lens.moves[i]=lens.best[i];glassEnter(i)})
+ panes.forEach((p,i)=>{
+  if(i<3||lens.sent.length>=3)btn(extra,(lens.sent.includes(i)?'✦ ':'○ ')+p.name+'　·　'+connected(i)+'/3',()=>glassEnter(i))
+  else el(extra,'small','寄完前三张，鲸背港才会浮出水面。')
+ })
+ if(lens.sent.length)btn(extra,'轮换邮戳　·　'+['黑猫','白猫','灰猫'][lens.stamp],()=>{lens.stamp=(lens.stamp+1)%3;save();glassBook()})
+ if(lens.sent.length===4)btn(extra,'去第六夜手记看回信',()=>library.go(5),'gold')
+ btn(extra,'看六格底片',()=>journal(true))
+}
+function glassRead(){
+ let p=glass(),i=lens.page,tail=[
+  s.photos.includes(4)?'你在信封里摸到一柄湿漉漉的小伞。':'',
+  mem.moonSecret?'纸船的票孔里，亮起一颗星。':'',
+  mem.ships?.length===6?'灯塔替六艘船一齐答了声「好」。':'',
+  s.done?'照片里，灰猫还坐在'+(s.choice==='左'?'左':'右')+'边。':''
+ ][i]
+ pop(p.seal+'　/　明信片背面',p.name,p.letter+(tail?'\n\n'+tail:''),[['看正面',cardView],['收好',done]])
+}
+function dialBox(){
+ let R=min(W*.458,(H-68)*.472)
+ return [W*.5,62+(H-62)*.495,max(12,R)]
+}
+function glassDown(e){
+ if(prismDrag||storyHeld||!veil.hidden||connected()===3)return
+ let [x,y]=pointer(e),[cx,cy,R]=dialBox(),r=hypot(x-cx,y-cy)/R
+ if(r<.12||r>1.08)return
+ let j=clamp(floor((r-.19)/.25),0,2)
+ prismDrag={id:e.pointerId,j,angle:atan2(y-cy,x-cx),moved:false};can.setPointerCapture(e.pointerId)
+}
+function glassMove(e){
+ let d=prismDrag
+ if(!d||d.id!==e.pointerId)return
+ let [x,y]=pointer(e),[cx,cy,R]=dialBox()
+ if(hypot(x-cx,y-cy)<R*.11)return
+ let a=atan2(y-cy,x-cx)-d.angle,n=Math.trunc((a-round(a/tau)*tau)/(tau/8)*1.18)
+ if(n){d.angle+=n*tau/8;d.moved=true;for(let r=0;r<abs(n);r++)spinGlass(d.j,Math.sign(n))}
+}
+function glassUp(e){
+ if(!prismDrag||prismDrag.id!==e.pointerId)return
+ if(e.type==='pointerup'||!e.type)glassMove(e)
+ let d=prismDrag;prismDrag=null
+ if(!d.moved&&(e.type==='pointerup'||!e.type))spinGlass(d.j,1)
+}
+document.addEventListener('keydown',e=>{
+ if(mode==='glass'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&veil.hidden&&(/^[123]$/.test(e.key)||/^Digit[123]$/.test(e.code))){e.preventDefault();spinGlass(Number(e.code?.match(/^Digit([123])$/)?.[1]||e.key)-1,e.shiftKey?-1:1)}
+})
+window.addEventListener('blur',()=>{prismDrag=drag=null})
+function prism(g,cx,cy,R,spins,z,proof=false){
+ let p=glass(),a=aim(lens.page),k=connected(),turn=tau/8
+ g.save();g.translate(cx,cy);g.scale(R/160,R/160);g.lineCap='round';g.lineJoin='round'
+ let pos=(r,n)=>[r*sin(n*turn),-r*cos(n*turn)]
+ disk(g,0,0,157,'#031724e8');ring(g,0,0,157,'#d1a465',2);ring(g,0,0,153,'#f4d7a966')
+ for(let n=0;n<64;n++)stroke(g,...pos(n%8?149:144,n/8),...pos(152,n/8),n%8?'#8ca4a5':gold,1)
+ for(let j=0;j<3;j++){
+  let r=30+j*40,u=spins[j],v=u+p.path[j],c=j<k?p.ink:'#89afbd'
+  ring(g,0,0,r+20,['#174155','#123249','#0f263b'][j],38)
+  if(!proof&&j===k)ring(g,0,0,r+20,'#fce1a614',38)
+  ring(g,0,0,r,'#508498',1)
+  for(let n=1;n<8;n++){
+   let b=u+n
+   disk(g,...pos(r+8,b),1.25,'#a9c7cb88')
+   if(n%2===1)star(g,...pos(r+28,b),1.9,'#d7bfa073')
+  }
+  function route(color,width){
+   stroke(g,...pos(r,u),...pos(r+20,u),color,width)
+   ring(g,0,0,r+20,color,width,min(u,v)*turn-PI/2,max(u,v)*turn-PI/2)
+   stroke(g,...pos(r+20,v),...pos(r+40,v),color,width)
+  }
+  route('#051925',10)
+  if(j<k)route(p.ink+'60',8)
+  route(c,j<k?4:3)
+  if(j<k)route('#fffcdb',1.35)
+  let [x,y]=pos(r+4,u)
+  disk(g,x,y,5,dark);ring(g,x,y,5,j<=k?p.ink:c,2)
+  if(j<k)disk(g,x,y,3,pale)
+  if(j===hintRing){lit(g,x,y,24,p.ink+'ab');ring(g,x,y,9+sin(z*4),pale,1.6)}
+  if(j<k){
+   let f=fract(z*.52-j*.26)
+   let point=f<.2?pos(r+f*100,u):f>.8?pos(r+20+(f-.8)*100,v):pos(r+20,u+(v-u)*(f-.2)/.6)
+   lit(g,...point,13,p.ink);disk(g,...point,2.5,'white')
+  }
+ }
+ if(k<3){
+  let [X,Y]=pos(30+40*k,a[k])
+  lit(g,X,Y,20,p.ink);disk(g,X,Y,3.5,pale)
+  if(hintRing===k)ring(g,X,Y,8,pale,2)
+ }
+ stroke(g,0,0,...pos(30,p.start),p.ink,5)
+ lit(g,0,0,29,p.ink);disk(g,0,0,16,pale);disk(g,-6,-4,11,'#c08853');star(g,-6,-4,5,pale)
+ let [x,y]=pos(150,a[3])
+ lit(g,x,y,21,p.ink);star(g,x,y,8,k===3?'#fff':gold)
+ if(k===3)for(let n=0;n<8;n++)star(g,...pos(156,n),2.9+sin(z*2+n),p.ink)
+ g.restore()
+}
+function paintGlass(dt){
+ let z=quiet?.matches?1.8:t
+ let p=glass(),[x,y,r]=dialBox()
+ rect(g,0,0,W,H,grad(g,0,H,...p.sky));stars(g,W,H,118,z)
+ for(let j=0;j<35;j++){
+  let b=rnd(j*12+3)*W,h=rnd(j+8)*H*.14
+  rect(g,b,H-h,18,h,'#081b2d9e')
+  path(g,[[b,H-h],[b+9,H-h-8],[b+18,H-h]],'#081b2d9e')
+  if(j%3)rect(g,b+5,H-h+4,3,6,p.ink)
+ }
+ for(let j=0;j<3;j++){
+  let d=lens.turns[lens.page][j]-shownTurns[j];d-=8*round(d/8)
+  shownTurns[j]+=quiet?.matches||abs(d)<.005?d:d*(1-Math.exp(-21*dt))
+ }
+ prism(g,x,y,r,shownTurns,z)
+ if(afterLight>0&&!quiet?.matches){ring(g,x,y,r*(1.35-afterLight*.38),'rgba(255,237,185,'+afterLight+')',2);afterLight=max(0,afterLight-dt*1.6)}
+}
+function makeCard(){
+ let c=document.createElement('canvas');c.width=1080;c.height=1440
+ let a=c.getContext('2d'),p=glass(),i=lens.page
+ a.scale(3,3);a.lineCap='round'
+ rect(a,0,0,360,480,'#f1dfb9')
+ rect(a,10,10,340,460,grad(a,10,410,...p.sky))
+ a.save();a.translate(11,11);stars(a,338,250,165,2.7);a.restore()
+ text(a,28,34,'拾 潮 镇    /    '+p.seal,12,pale,'left')
+ text(a,332,34,'No. 0'+(i+1),12,pale,'right')
+ prism(a,180,172,119,lens.turns[i],1.8,true)
+ for(let j=0;j<34;j++){
+  let x=10+j*10,y=326-18*rnd(j+71)-10*sin(j*.4)
+  rect(a,x,y,10,360-y,'#10263a');path(a,[[x,y],[x+5,y-6],[x+10,y]],'#10263a')
+  for(let k=0;k<4;k++)if(rnd(j*5+k)>.42)rect(a,x+2,y+3+k*6,3,3,p.ink)
+ }
+ rect(a,10,341,340,60,grad(a,341,401,'#24506a','#0b2134'))
+ for(let j=0;j<90;j++){
+  let x=12+321*rnd(j+6),y=343+50*rnd(j+100)
+  stroke(a,x,y,x+11*rnd(j+31),y,p.ink+'70')
+ }
+ if(i===0)for(let n=0;n<4;n++)fish(a,105+48*n,362-9*sin(n*2),1.25,1+n,p.ink)
+ if(i===1){stroke(a,43,368,317,368,gold,1.5);tram(a,186,367,.68,1)}
+ if(i===2){
+  path(a,[[71,365],[79,278],[92,278],[101,365]],'#ffddb2')
+  path(a,[[85,257],[69,273],[102,273]],dark);rect(a,77,273,17,14,gold)
+  path(a,[[86,278],[339,213],[339,282]],'#ffe3ad55');lit(a,85,278,35,gold)
+  for(let n=0;n<(mem.ships?.length===6?6:1);n++)boat(a,141+n*34,351+15*sin(n*2),.64,pale,1.8)
+ }
+ if(i===3)whale(a,163,344,.78,1.3)
+ rect(a,10,391,340,79,'#081b2c')
+ text(a,27,420,p.name,20,pale,'left');text(a,27,448,p.verse,12,p.ink,'left')
+ disk(a,309,428,26,['#e4b779','#356382','#22394e'][lens.stamp])
+ if(lens.best[i]===par(i)){lit(a,280,407,18,'#f8c17099');star(a,280,407,6,gold)}
+ ring(a,309,428,30,p.ink,1);ring(a,309,428,27,p.ink+'88',.65)
+ cat(a,309,440,.63,-1,0,0,false,[false,true,'gray'][lens.stamp],false,1.4)
+ for(let n=0;n<3;n++)stroke(a,268,434+n*4,296,430+n*4,p.ink+'99',.7)
+ return c
+}
+function cardView(){
+ let c=makeCard(),href=c.toDataURL('image/png')
+ pop('借光明信片　/　1080 × 1440',glass().name,'点下载，或长按图片保存。可在手记里换猫咪邮戳。',[['下载图片',()=>{let a=document.createElement('a');a.download='拾潮镇_'+glass().name+'.png';a.href=href;a.click()}],['翻面',glassRead],['合上',done]])
+ let pic=el(extra,'img');pic.src=href;pic.alt=glass().name;pic.style.cssText='display:block;width:min(100%,300px);margin:auto;user-select:auto;-webkit-touch-callout:default'
+}
+
+img.onload=()=>{if(lens.on){glassEnter();start();return}choose(chosen());start()
+ if(!s.photos.length)pop('第五夜　/　钟楼街 12 号','明天照相馆','门上挂着一张营业告示。\n\n「为没来得及拍照的昨天补拍。请带上当时的时间。」\n\n柜台上放着三张未曝光的底片。第一张背面写着，凌晨四点，暗房红灯的右下方。',[['拿起相机',done],['借光明信片',()=>glassEnter()]])}
 img.src=library.art(6)
 
 </script></body></html>
