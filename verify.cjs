@@ -343,7 +343,7 @@ function screen(n,w=390,h=485){
  for(let j=0;j<12&&!rx('ready()');j++)rx('hint();hint()')
  assert(rx('ready()'));assert.equal(shelf.memory().radioLetters.length,3)
  rx('frame(220);record()');q.nodes.opts.children[0].click()
- assert.equal(shelf.memory().radioScore.length,8);assert.equal(box.ctx.connections().length,14)
+ assert.equal(shelf.memory().radioScore.length,8);assert.equal(box.ctx.connections().length,15)
  box.ctx.exchange();box.nodes.insert.children.find(b=>b.textContent.includes('潮间电台')).click()
  box.nodes.buttons.children[0].click();assert.equal(box.js('active'),7)
  let rain15=screen(8);rain15.ctx.journal()
@@ -384,28 +384,28 @@ function screen(n,w=390,h=485){
  let a=JSON.parse(keep.chapters.tidalradio);a.patterns[0][1]=256;keep.chapters.tidalradio=JSON.stringify(a)
  box.ctx.transfer();let f=box.nodes.insert.children[0];f.files=[new Blob([JSON.stringify(keep)])];await f.onchange();assert(box.nodes.insert.children.at(-1).textContent.includes('未能辨认'))
  assert.equal(shelf.memory().radioLetters.length,3)
- console.log('Radio: three puzzles, 14 lines, letters, simulated audio scheduling, WAV, navigation, legacy save + bad mask OK')
+ console.log('Radio: three puzzles, 15 lines, letters, simulated audio scheduling, WAV, navigation, legacy save + bad mask OK')
 }
 
 {
  const bak=JSON.parse(read('backup14.json'));await restore(bak)
  assert.equal(box.ctx.memory().prints.length,2);assert.equal(box.ctx.memory().ferries.length,1);assert.equal(box.ctx.memory().radioLetters.length,3)
  assert.equal(box.js('vault.resume'),12)
- let current07=store['shichao.complete.10'];delete store['shichao.complete.10'];delete store['shichao.complete.09'];delete store['shichao.complete.08'];delete store['shichao.complete.07'];store['shichao.complete.06']=read('local14.json')
+ let current07=store['shichao.complete.11'];delete store['shichao.complete.11'];delete store['shichao.complete.10'];delete store['shichao.complete.09'];delete store['shichao.complete.08'];delete store['shichao.complete.07'];store['shichao.complete.06']=read('local14.json')
  let boot=screen(0);assert.equal(boot.ctx.memory().prints.join(),'0,5');assert.equal(boot.js('vault.resume'),12)
- assert.equal(store['shichao.complete.06'],read('local14.json'));store['shichao.complete.10']=current07
+ assert.equal(store['shichao.complete.06'],read('local14.json'));store['shichao.complete.11']=current07
  const routes=boot.ctx.connections()
  for(let r of routes){
  boot.ctx.wire(r,true);assert.equal(boot.nodes.text.textContent,r.done?r.found:r.how)
  let n=r.done?r.to:r.from
  boot.nodes.buttons.children[0].click();assert.equal(boot.js('active'),n);boot.ctx.home()
  }
- console.log('v1.4 original exporter, old local key, 14 source routes, no loss of broadcast progress OK')
+ console.log('v1.4 original exporter, old local key, 15 source routes, no loss of broadcast progress OK')
 }
 {
  shelf.setItem('dawn',JSON.stringify({read:[0,1,2],key:true}))
  let snapshot=read('local15.json')
- store['shichao.complete.07']=snapshot;delete store['shichao.complete.10']
+ store['shichao.complete.07']=snapshot;delete store['shichao.complete.11']
  let migrated=screen(0);assert(JSON.parse(migrated.ctx.shelf.getItem('dawn')).key)
  assert.equal(store['shichao.complete.07'],snapshot);delete store['shichao.complete.07']
  assert.equal(migrated.ctx.memory().radioLetters.length,3)
@@ -463,7 +463,7 @@ function screen(n,w=390,h=485){
  studioAtlas=await require('@napi-rs/canvas').loadImage(Buffer.from(shelf.art(6).split(',')[1],'base64'))
  shelf.setItem('negatives',JSON.stringify({photos:[0]}))
  let old=screen(5);old.ctx.frame(40);assert(old.js("s.hour.join()==='6,12,3'&&!$('sub').hidden"))
- delete store['shichao.complete.10'];delete store['shichao.complete.09'];store['shichao.complete.08']=read('local16.json')
+ delete store['shichao.complete.11'];delete store['shichao.complete.10'];delete store['shichao.complete.09'];store['shichao.complete.08']=read('local16.json')
  let migrated=screen(0);assert.equal(migrated.js('vault.resume'),4);assert.equal(migrated.ctx.memory().ships.length,6)
  assert.equal(store['shichao.complete.08'],read('local16.json'))
  await restore(JSON.parse(read('backup16.json')))
@@ -545,14 +545,14 @@ function screen(n,w=390,h=485){
  console.log('v1.6 import and storage, real atlas, focus, development, both seats, 2048 glass states, cancel, hints, replay, 4 PNGs, whale and import rejection OK')
 }
 {
- delete store['shichao.complete.10'];store['shichao.complete.09']=read('local17.json')
+ delete store['shichao.complete.11'];delete store['shichao.complete.10'];store['shichao.complete.09']=read('local17.json')
  let m=screen(0)
  assert.equal(m.ctx.memory().postcards.length,4)
  assert.equal(store['shichao.complete.09'],read('local17.json'))
  await restore(JSON.parse(read('backup17.json')))
  assert.equal(shelf.memory().postcards.length,4)
- assert.equal(box.ctx.connections().length,14)
- box.ctx.home();assert(box.nodes.wires.textContent.endsWith('/14'))
+ assert.equal(box.ctx.connections().length,15)
+ box.ctx.home();assert(box.nodes.wires.textContent.endsWith('/15'))
  // Every exposure retains its own focus, including the paired print.
  let studio=screen(5)
  studio.ctx.choose(0);studio.ctx.frame(40)
@@ -624,5 +624,106 @@ function screen(n,w=390,h=485){
   assert(box.nodes.insert.children.at(-1).textContent.includes('未能辨认'));assert.equal(shelf.memory().deepMail.length,6)
  }
  console.log('v1.7 import, .09 migration, focus, 6 drops, wrong port, manual travel, pause, auto, sound trigger, 3 scans, 3 endings, poster, 7th night and 6 bad saves OK')
+}
+{
+ delete store['shichao.complete.11'];store['shichao.complete.10']=read('local18.json')
+ let migrated=screen(0)
+ assert.equal(migrated.js('state(14).bag'),0);assert.equal(migrated.js('vault.resume'),14)
+ assert.equal(store['shichao.complete.10'],read('local18.json'))
+ await restore(JSON.parse(read('backup18.json')))
+ box.nodes.dive.click()
+ let q=screen(15),ms=0,frame=(n=1)=>{while(n--)q.ctx.frame(ms+=64)}
+ let act=i=>q.nodes.acts.children[i].click(),opt=i=>q.nodes.opts.children[i].click()
+ q.ctx.sail(3);frame(5);q.ctx.beforeLeave()
+ q=screen(15);assert(q.js('way.id===3&&s.bag===0'));q.ctx.beforeLeave()
+ box.ctx.home();box.nodes.reels.click()
+ q=screen(15);frame();assert(q.js('roll.active'));box.ctx.guide();box.ctx.closePop()
+ q.nodes.book.click();assert(q.nodes.extra.children[3].disabled);q.ctx.done()
+ q.tap(50,200,[50+390*17/70,200]);assert.equal(q.js('cut()[0]'),17)
+ act(0);frame();assert.equal(q.js('cut()[1]'),0)
+ fs.writeFileSync('crank.png',q.stage.toBuffer('image/png'))
+ q.ctx.beforeLeave();box.ctx.home();assert(box.nodes.read.textContent.includes('放映室'))
+ box.nodes.read.click();q=screen(15,320,238);frame();assert.equal(q.js('cut()[1]'),0)
+ q.ctx.leaveCinema();assert(q.js('way.id===3&&s.bag===0'));frame(2)
+ q.ctx.enterCinema();q.js('slider.value=45;slider.oninput()');q.nodes.controls.children[2].click()
+ assert.equal(q.js('cut()[0]'),46);act(0);frame(14);assert.equal(shelf.memory().reels.length,1)
+ act(0);opt(0);assert.equal(q.js('roll.page'),1)
+ act(2);act(2);assert.equal(q.js('cut()[0]'),44);act(0);act(1);assert.equal(q.js('cut()[1]'),-1)
+ for(let i=1;i<4;i++){
+  q.ctx.enterCinema(i)
+  let [a,b]=[[17,46],[44,12],[25,52],[49,22]][i]
+  q.ctx.seek(b+2);act(0);frame();assert.equal(q.js('cut()[1]'),1)
+  fs.writeFileSync('reel'+i+'.png',q.stage.toBuffer('image/png'))
+  q.ctx.seek(a-2);act(0);frame(12);assert.equal(q.js('cut()[1]'),2)
+ }
+ assert.equal(shelf.memory().reels.length,4)
+ act(1);opt(0);assert.equal(shelf.memory().cinemaSeat,0)
+ for(let i=0;i<3;i++){
+  q.ctx.seatChoice();opt(i);assert.equal(shelf.memory().cinemaSeat,i)
+  let f=screen(5);f.ctx.journal()
+  f.nodes.extra.children.find(x=>x.textContent.includes('票根')).click()
+  assert(f.nodes.prose.textContent.includes(['黑猫','早班','灰猫'][i]))
+  assert(!f.nodes.prose.textContent.includes("\\n"));f.ctx.glassBook();f.nodes.extra.children.find(x=>x.textContent.includes("票根")).click()
+  f.nodes.opts.children[0].click();assert.equal(box.js('active'),14)
+ }
+ opt(0);frame(5);assert(q.js("movie.playing"));act(0);let stamp=q.js("movie.elapsed");frame(4);assert.equal(q.js("movie.elapsed"),stamp)
+ act(2);assert.equal(q.js("movie.elapsed"),5);act(1);assert.equal(q.js("movie.elapsed"),0)
+ act(0);q.js("movie.elapsed=23.98");frame(2);assert(q.js("movie.elapsed===24&&!movie.playing"));act(0);assert.equal(q.js("movie.elapsed"),0)
+ act(3);assert(q.js("movie===null&&roll.shots.length===4"))
+ let strip=q.ctx.filmStrip();assert.equal(strip.width,1350);assert.equal(strip.height,2160)
+ fs.writeFileSync('film.png',strip.toBuffer('image/png'))
+ q.ctx.printFilm();assert(q.nodes.extra.children[0].src.startsWith('data:image/png'))
+ q.ctx.done();act(2);assert.equal(shelf.memory().reels.length,4)
+ q.ctx.seek(49);act(0);q.ctx.seek(22);act(0);assert.equal(shelf.memory().reels.length,4)
+ box.nodes.next.click();assert.equal(box.js('active'),4)
+ box.ctx.home();box.ctx.backup();let full=JSON.parse(await box.ctx.saved.text())
+ await restore(full);assert.equal(shelf.memory().cinemaSeat,2)
+ for(let delta of [{seat:3},{shots:[3]},{page:4},{active:1},{cuts:[[0,0]]},{cuts:[[61,-1],[0,0],[0,0],[0,0]]},{shots:[0,1,2,2]},null]){
+  let bad=structuredClone(full),v=JSON.parse(bad.chapters.nightdive)
+  if(delta)Object.assign(v.cinema,delta);else v.course=9
+  bad.chapters.nightdive=JSON.stringify(v)
+  box.ctx.transfer();let f=box.nodes.insert.children[0];f.files=[new Blob([JSON.stringify(bad)])];await f.onchange()
+  assert(box.nodes.insert.children.at(-1).textContent.includes('未能辨认'));assert.equal(shelf.memory().cinemaSeat,2)
+ }
+ console.log('v1.8 import + .10 migration, course + pinned resume, drag, slider, unlock, 4 reels, 3 tickets, screening controls, replay, poster and 8 invalid saves OK')
+}
+{
+ // Cross-check original ending gates with synthetic chapter flags only.
+ const ends=[{key:true},{end:[1]},{ends:[1]},{free:true},{done:true},{ends:[0]},{read:true},{flower:'月',tune:Array(8).fill(1)},{ends:[1]}]
+ for(let i=0;i<9;i++){
+  box.js('vault.chapters[keys['+i+']]='+JSON.stringify(JSON.stringify(ends[i])))
+  box.ctx.trunk()
+  const has=title=>box.nodes.insert.children.some(b=>b.textContent.includes(title))
+  assert.equal(has('第七封信'),i>=5);assert.equal(has('第零封信'),i===8)
+ }
+ box.ctx.zero();assert.equal(box.nodes.title.textContent,'第零封信')
+ await restore(JSON.parse(read('backup18.json')))
+ box.nodes.dive.click()
+ let v=screen(15,375,430)
+ v.ctx.sail(3);v.ctx.chart();v.nodes.extra.children[2].click()
+ assert(v.js('roll.active&&s.course===3'))
+ v.ctx.leaveCinema();v.ctx.journal();v.ctx.done()
+ for(let i=0;i<90;i++)v.ctx.advance(.05)
+ assert.equal(v.js('around()'),3);v.ctx.dock()
+ v.nodes.extra.children.find(x=>x.textContent.includes('进放映室')).click()
+ assert(v.js('roll.active&&s.lit.includes(0)'));v.ctx.seek(17);v.ctx.freeze();v.ctx.seek(46);v.ctx.freeze()
+ v.ctx.watchLetter();assert(v.nodes.prose.textContent.includes('铁盒'))
+ v.ctx.done();v.ctx.beforeLeave()
+ shelf.go(14);let under=screen(15);assert(!under.js('roll.active'));under.ctx.beforeLeave()
+ box.ctx.home();box.nodes.reels.click();v=screen(15)
+ assert(v.js('roll.active&&roll.shots.includes(0)'))
+ for(let i=0;i<4;i++){
+  v.ctx.enterCinema(i);v.ctx.rewind()
+  for(let target of v.js('reel().marks')){
+   for(let n=0;n<=60;n++){
+    v.ctx.seek(n)
+    const marks=v.js('reel().marks')
+    assert.equal(v.js('nearMark()'),marks.findIndex((x,k)=>Math.abs(n-x)<=2&&k!==v.js('cut()[1]')))
+   }
+   v.ctx.seek(target);v.ctx.freeze()
+  }
+ }
+ assert.equal(v.js('roll.shots.length'),4)
+ console.log('Six/nine ending gates, zero letter, chart and mail routes, seventh night return, 488 frame checks OK')
 }
 })().catch(e=>{console.error(e);process.exit(1)})

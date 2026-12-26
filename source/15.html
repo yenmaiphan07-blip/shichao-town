@@ -49,6 +49,8 @@ main{width:min(100%,84vh,690px)}
 #story,#sub{overflow-wrap:anywhere}#stage{background:#092032}
 @media(max-width:355px){#where{font-size:15px}#where span{font-size:10px}header{padding:10px 9px}nav{gap:3px}#acts button{font-size:13px}}
 @media(orientation:landscape) and (min-width:550px) and (max-height:510px){#acts{grid-template-columns:1fr 1fr}#story{font-size:14px}#where{font-size:14px}header nav button{min-width:34px;padding:3px 6px}}
+#controls{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:9px}#controls input{width:100%;height:44px;touch-action:none}#controls button{padding:2px;font-size:18px}
+#sub{min-height:1.65em}#extra img{touch-action:auto}
 </style></head>
 <body><main><div id="stage"><canvas id="world" aria-label="夜邮潜艇。点水面航行，也可从海图选择目的地。"></canvas><header><div id="where"></div><nav><button id="sound" aria-label="开关声音">声关</button><button id="book">邮袋</button></nav></header><div id="toast" role="status"></div></div>
 <footer><div id="story"></div><div id="controls" hidden></div><div id="acts"></div><small id="sub"></small></footer></main>
@@ -70,7 +72,7 @@ function pop(k,h,s,a=[['收好',done]]){
 }
 function toast(x,d=2.5){$('toast').textContent=x;$('toast').style.opacity=1;timer=t+d}
 function add(a,x){if(!a.includes(x))a.push(x)}
-function save(){library.setItem(K,JSON.stringify(s))}
+function save(){if(!s.cinema?.active)s.course=way?.id??-1;library.setItem(K,JSON.stringify(s))}
 function get(k){return JSON.parse(library.getItem(k)||'null')}
 function pointer(e,canvas=can){let b=canvas.getBoundingClientRect();return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]}
 function frame(ms){
@@ -187,7 +189,7 @@ function hidePage(){
 }
 function stop(){pause();save();update(true)}
 window.holdStory=v=>{storyHeld=v;hidePage()}
-window.beforeLeave=()=>{stopped=true;pause();save();cancelAnimationFrame(anim);sound?.pause()}
+window.beforeLeave=()=>{stopped=true;save();pause();cancelAnimationFrame(anim);sound?.pause()}
 window.addEventListener('blur',()=>{held.clear();hand=null;save()})
 document.addEventListener('visibilitychange',hidePage)
 function playPing(){
@@ -227,6 +229,7 @@ function letter(i,just=false){
  else if(just&&!s.lit.includes(n))options.unshift(['捎上下一封',()=>pickup(n)])
  else if(!just)options.push(['回邮袋',journal])
  pop(ports[i][2]+'　→　'+ports[n][2],ports[i][5],note(i),options)
+ if(i===0)btn(extra,'进放映室　·　陪小鱼等一等',()=>enterCinema())
  if(souvenir())btn(extra,'✦　洗出海底合照',photoView,'gold')
 }
 function pickup(i){
@@ -261,7 +264,7 @@ function dock(){
  pause();letter(i)
 }
 function chart(){
- pause();update(true)
+ held.clear();hand=null;update(true)
  pop('潜航海图　/　'+s.lit.length+' · 6',s.bag>=0?'这封信送到哪儿？':'想去哪儿？',s.bag>=0?'「'+ports[s.bag][3]+'。」':'金色标记是已亮灯的收件处。点击地图或下面的地名，即可前往。',[['返回',done],['领航',()=>sail(goal())]])
  let c=el(extra,'canvas');c.width=720;c.height=540;drawMap(c.getContext('2d'))
  c.onclick=e=>{
@@ -271,9 +274,10 @@ function chart(){
  let grid=el(extra,'div',null,'chart')
  all.forEach((a,i)=>btn(grid,(i<6?(isLit(i)?'● ':''):(s.echo.includes(i-6)?'✓ ':'≈ '))+a[2],()=>sail(i),i<6&&!s.lit.includes(i)&&s.bag<0?'mark':''))
  btn(grid,'巡海手册',journal)
+ btn(extra,'潮汐放映室　·　摇动胶片',()=>enterCinema(),'gold')
 }
 function journal(){
- pause();update(true)
+ held.clear();hand=null;update(true)
  pop('潮下夜邮　/　巡海手册','六扇窗，三道回声','收件地址写在信里。一次带一封，送错不会丢信。海图能选站，领航会找收件人。\n\n声呐会指向未记录的生物，靠近再扫描一次。点潜艇可停下，方向键或 WASD 可操舵。',[['继续航行',done],['看海图',chart]])
  if(souvenir())btn(extra,'海底合照　·　保存图片',photoView,'gold')
  else el(extra,'small','送完六封信并记录三种生物，洗出一张海底合照。')
@@ -291,7 +295,7 @@ function sail(i){
  let a=all[i],side=s.pos[0]>=a[0]?1:-1
  let dest=[a[0]+side*(i===8?126:105),a[1]-18]
  if(hypot(dest[0]-s.pos[0],dest[1]-s.pos[1])<5){face=-side;toast('已抵达'+a[2]);update(true);return}
- way={p:dest,id:i};update(true)
+ way={p:dest,id:i};save();update(true)
 }
 function helm(){
  if(way){stop();return}
@@ -334,27 +338,40 @@ function point(e){
  way={id:-1,p:[clamp(a[0],50,1230),clamp(a[1],96,1010)]};update(true)
 }
 can.onpointerdown=e=>{
- if(!ok()||hand)return
- held.clear();hand={id:e.pointerId,base:pointer(e),drag:false};can.setPointerCapture(e.pointerId)
+ if(movie||!ok()||hand)return
+ if(roll.active&&cut()[1]===2)return
+ held.clear();hand={start:cut()[0],id:e.pointerId,base:pointer(e),drag:false};can.setPointerCapture(e.pointerId)
 }
 can.onpointermove=e=>{
  if(!ok()||!hand||e.pointerId!==hand.id)return
  let p=pointer(e)
+ if(roll.active){
+  let x=hand.start+70*(p[0]-hand.base[0])/W
+  seek(x,false)
+  if(x<0||x>60){hand.base=p;hand.start=cut()[0]}
+  return
+ }
  if(hypot(p[0]-hand.base[0],p[1]-hand.base[1])>6)hand.drag=true
  if(hand.drag){hand.p=p;way=null}
 }
 can.onpointerup=e=>{
  if(!hand||e.pointerId!==hand.id)return
+ if(roll.active){hand=null;save();return}
  let tap=!hand.drag;hand=null
  if(ok()&&tap)point(e)
  if(!tap)stop()
 }
-can.onlostpointercapture=can.onpointercancel=e=>{if(hand?.id===e.pointerId){hand=null;stop()}}
+can.onlostpointercapture=can.onpointercancel=e=>{if(hand?.id===e.pointerId){hand=null;roll.active?save():stop()}}
 const arrows={w:[0,-1],s:[0,1],a:[-1,0],d:[1,0],arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]}
 document.addEventListener('keydown',e=>{
  let k=e.key.toLowerCase()
- if(k==='escape'){done();return}
+ if(k==='escape'){if(movie)finishShow();else done();return}
+ if(movie)return
  if(!ok()||e.ctrlKey||e.metaKey||e.altKey)return
+ if(roll.active){
+  if(e.target!==slider&&(k==='arrowleft'||k==='arrowright')){e.preventDefault();seek(cut()[0]+(k==='arrowleft'?-1:1))}
+  return
+ }
  if(Object.hasOwn(arrows,k)){way=null;held.add(k);e.preventDefault()}
  else if(!e.repeat&&k==='m')chart()
  else if(!e.repeat&&k==='q')sonar()
@@ -393,11 +410,322 @@ function advance(dt){
  if(scan&&t-scan.at>6)scan=null
  update();view()
 }
+// A cut holds the crank position and a pinned layer (-1 free, 2 exposed).
+const reels=[
+ {title:'第一炉',pair:['小鱼','面包'],marks:[17,46],line:'面包出炉时，小鱼已经游过了橱窗。',note:'把热面包和小鱼印在同一格上。小鱼往右挪了一点。\n\n「这里得空出来。妈妈买面包的时候，喜欢先把脸贴在玻璃上，看看里面是什么馅。」'},
+ {title:'末班伞',pair:['白猫','红伞'],marks:[44,12],line:'白猫下车晚了，伞先走了一站。',note:'红伞在站台上停了一停，白猫钻了进去。伞底写着一行小字。\n\n「有一位乘客每天少坐一站，省下来的车费，够买一把伞，寄给总在雨里接我的你。」'},
+ {title:'借一口气',pair:['星背鲸','月亮'],marks:[25,52],line:'鲸浮起来换气，月亮却沉下去了。',note:'鲸把月亮吹了起来。月亮胖了一圈，海面上第一次有了满月。\n\n灰猫伸手去接掉下来的东西。是胶片尾端，留着两个圆圆的牙印。'},
+ {title:'最后一排',pair:['小鱼','妈妈'],marks:[49,22],line:'她们隔着二十七格，每天擦肩而过。',note:'小鱼的妈妈进了门。她先把滚烫的面包从中间掰开。\n\n「我每天都在这里等你。」\n「我也是。」\n\n两半面包合拢，里面夹了张电影票。'}
+]
+const seats=['黑猫','小鱼的妈妈','放映员灰猫']
+const roll=s.cinema??={page:0,cuts:[[0,-1],[60,-1],[0,-1],[60,-1]],active:false,shots:[],seat:-1}
+const cut=()=>roll.cuts[roll.page],reel=()=>reels[roll.page]
+const times=()=>reel().marks.map((n,i)=>cut()[1]===2||cut()[1]===i?n:cut()[0])
+const nearMark=()=>reel().marks.findIndex((n,i)=>cut()[1]!==i&&abs(n-cut()[0])<=2)
+let slider,clap=0,assist=false,cacheKey='',filmHint=''
+function enterCinema(i=roll.page,booting=false){
+ movie=null
+ if(i===3&&roll.shots.length<3)return toast('先合映前三卷。')
+ if(!roll.active&&!booting)save()
+ done();pause();roll.active=true;roll.page=i;clap=0;assist=false;timer=0;$('toast').style.opacity=0
+ library.marquee(true);$('book').textContent='片盒'
+ can.setAttribute('aria-label','横拖画面摇胶片。也可以在下方逐格调整。')
+ ctrl.replaceChildren()
+ btn(ctrl,'−',()=>seek(cut()[0]-1)).setAttribute('aria-label','倒一格')
+ slider=el(ctrl,'input');slider.type='range';slider.min=0;slider.max=60;slider.step=1
+ slider.setAttribute('aria-label','胶片位置');slider.oninput=()=>seek(+slider.value,false);slider.onchange=save
+ btn(ctrl,'＋',()=>seek(cut()[0]+1)).setAttribute('aria-label','进一格')
+ cacheKey='';filmUI();save()
+}
+function leaveCinema(){
+ done();pause();roll.active=false;ctrl.hidden=true;ctrl.replaceChildren()
+ library.marquee(false);$('book').textContent='邮袋';can.setAttribute('aria-label','夜邮潜艇。点水面航行，也可从海图选择目的地。')
+ if(s.course>=0)sail(s.course)
+ if(!s.seen){s.seen=true;intro()}
+ update(true);save()
+}
+function filmUI(){
+ let f=reel(),[v,p]=cut(),k=nearMark(),n=roll.page,ready=p===2
+ head('潮汐放映室　/　0'+(n+1),'《'+f.title+'》')
+ ctrl.hidden=ready;slider.value=cut()[0]
+ if(ready){
+  let next=reels.findIndex((_,i)=>!roll.shots.includes(i))
+  ui(['小鱼把身旁的座位空了出来。','白猫终于等来了它的伞。','鲸吹起一轮满月。','她们吃到了同一个面包。'][n],'合映 '+roll.shots.length+' / 4　·　可从片盒重放',[
+   ['读片尾',watchLetter],[next<0?'留座':'下一卷',()=>next<0?curtain():enterCinema(next)],['重摇',rewind],['出海',leaveCinema]])
+ }else{
+  ui(p<0?f.line:f.pair[p]+'定住了。摇动胶片，找'+f.pair[1-p]+'。','',[
+   [p<0?'定格':'合映',freeze],[p<0?'归位':'松开',rewind],['提示',hintFilm],['出海',leaveCinema]])
+  filmFeedback()
+ }
+}
+function filmFeedback(){
+ let [v,p]=cut(),k=nearMark()
+ slider.value=v
+ let msg=k>=0?reel().pair[k]+'亮了，点「'+(p<0?'定格':'合映')+'」':assist?'再按一次提示，帮你摇到亮处':'横拖银幕，让圆点靠近同轨的菱形'
+ if(filmHint!==msg||!$('sub').textContent){filmHint=msg;$('sub').textContent=msg}
+ $('sub').hidden=false
+}
+function seek(x,write=true){
+ if(!Number.isFinite(x)||movie||cut()[1]===2||!roll.active)return
+ let was=nearMark()
+ cut()[0]=round(clamp(x,0,60));assist=false;filmFeedback()
+ if(was<0&&nearMark()>=0){timer=0;$('toast').style.opacity=0;playPing()}
+ if(write)save()
+}
+function hintFilm(){
+ let p=cut()[1],k=p<0?0:1-p,d=reel().marks[k]-cut()[0]
+ if(nearMark()>=0){toast('已经对齐了，点「'+(p<0?'定格':'合映')+'」。');return}
+ if(assist){seek(cut()[0]+d);timer=0;$('toast').style.opacity=0;return}
+ assist=true;filmFeedback();toast('向'+(d>0?'右':'左')+'摇，看看'+reel().pair[k]+'。')
+}
+function rewind(){
+ let a=cut()
+ if(a[1]===-1||a[1]===2)a[0]=roll.page%2?60:0
+ a[1]=-1;clap=0;assist=false;filmUI();save()
+}
+function freeze(){
+ let a=cut(),k=nearMark()
+ if(a[1]===2)return
+ if(k<0){toast('还差一点。点提示可以请灰猫帮忙。');return}
+ a[0]=reel().marks[k]
+ if(a[1]===-1)a[1]=k
+ else{a[1]=2;add(roll.shots,roll.page);clap=quiet?.matches?0:1}
+ timer=0;$('toast').style.opacity=0;assist=false;playPing();save();filmUI()
+}
+function filmList(){
+ hand=null;save()
+ pop('潮汐放映室　/　'+roll.shots.length+' · 4','铁皮片盒','「劳驾，帮我剪一段我跟妈妈都在的电影。」\n\n小鱼指指两条轨道。任意一条亮起就能定格，再摇另一条。可以随时离开。',[['继续',done],['回潜艇',leaveCinema]])
+ reels.forEach((f,i)=>{
+  let lock=i===3&&roll.shots.length<3
+  let b=btn(extra,(roll.shots.includes(i)?'✦　':'○　')+(lock?'底片　·　先合映前三卷':f.title),()=>enterCinema(i))
+  b.disabled=lock
+ })
+ if(roll.shots.length===4)btn(extra,'最后一排　·　留座与冲印',curtain,'gold')
+}
+function watchLetter(){
+ let next=reels.findIndex((_,i)=>!roll.shots.includes(i))
+ pop('片尾　/　0'+(roll.page+1),reel().title,reel().note+(roll.page===0&&s.lit.includes(0)?'\n\n胶片有面包香。你认出了自己送来的那只铁盒。':''),[[next<0?'去留座':'下一卷',()=>next<0?curtain():enterCinema(next)],['回银幕',done]])
+}
+function curtain(){
+ if(roll.shots.length<4)return
+ if(roll.seat<0)return seatChoice()
+ pop('放映结束　/　最后一排','给'+seats[roll.seat]+'留的座位',['黑猫往旁边让了半个座位。它把自己的围巾铺在你那半边。','面包还冒着热气。小鱼游得很慢，妈妈也是。','灰猫把放映机托给了你。它坐下来时，忘了摘挂在脖子上的镜头盖。'][roll.seat]+'\n\n票根已送到第五夜的手记。',[['连映 24 秒',premiere],['冲印四格',printFilm],['去第五夜',()=>library.go(4)],['换座',seatChoice],['回银幕',done]])
+}
+function seatChoice(){
+ pop('放映结束　/　最后一排','这张票，留给谁？','留座后，去第五夜手记收一张票根。随时可以回来改选。',seats.map((n,i)=>[n,()=>{roll.seat=i;save();curtain()}]))
+}
+function printFilm(){
+ let uri=filmStrip().toDataURL('image/png')
+ pop('银盐印样　/　1350 × 2160','错过的二十七格','点保存或长按图片。',[['保存图片',()=>{let a=document.createElement('a');a.href=uri;a.download='拾潮镇_最后一排.png';a.click()}],['回座位',curtain]])
+ let pic=el(extra,'img');pic.src=uri;pic.alt='四卷合映与最后一排的票根';pic.style.cssText='max-height:51dvh;object-fit:contain;user-select:auto;-webkit-touch-callout:default'
+}
+
+// Frames are drawn at 360 by 240. A pinned subject keeps its own local clock.
+function loaf(c,x,y,k){
+ c.save();c.translate(x,y);c.scale(k,k);c.rotate(-.24)
+ oval(c,0,0,26,14,grad(c,-14,14,'#fff3a4','#cb622a'))
+ for(let i=-1;i<2;i++)oval(c,12*i,-4,2,7,'#bb531c',.59)
+ for(let i=0;i<18;i++)disk(c,40*rnd(i)-20,12*rnd(i+11)-5,.8,pale)
+ c.restore()
+}
+function aperture(c,i,ts,joined=false){
+ let [a,b]=ts,[ma,mb]=reels[i].marks,A=a-ma,B=b-mb,z=(a+b)*.061
+ c.save();c.beginPath();c.rect(0,0,360,240);c.clip()
+ rect(c,0,0,360,240,grad(c,0,240,['#411d37','#132844','#05142e','#251831'][i],['#ef9657','#527e95','#3d98aa','#bf5d46'][i]))
+ stars(c,360,172,80,z)
+ if(i===0){
+  for(let j=0;j<9;j++){
+   let x=j*44-16,h=100+rnd(j+32)*43
+   rect(c,x,h,44,110,'#542739');path(c,[[x-3,h],[x+21,h-18],[x+46,h]],'#44253b')
+   for(let k=0;k<3;k++)rect(c,x+8+k*11,h+12,6,12,k%2?gold:'#9b4c3b')
+  }
+  rect(c,0,155,360,85,'#0e4151')
+  for(let j=0;j<70;j++)rect(c,rnd(j)*340,155+rnd(j+7)*82,12+6*sin(z+j),1,'#73c4bd77')
+  lit(c,243,106,165,'#ffa747cc');rect(c,168,31,152,159,'#381929')
+  rect(c,175,39,138,120,grad(c,40,160,'#a83e2d','#ffe487'))
+  for(let j=0;j<4;j++){stroke(c,186+j*38,41,186+j*38,160,'#78383477',3);loaf(c,192+j*34,83,.56)}
+  rect(c,175,91,138,8,'#733737');rect(c,160,155,168,9,'#ab5138')
+  for(let j=0;j<11;j++){
+   let x=149+j*17,h=j%2?'#e57e52':'#ffe2a6'
+   path(c,[[173+j*13,21],[186+j*13,21],[x+17,58],[x,58]],h);disk(c,x+8.5,58,8.6,h)
+  }
+  let y=131+1.87*B
+  lit(c,221,y,44,'#fff8be');loaf(c,221,y,1.16)
+  for(let j=0;j<3;j++)stroke(c,206+j*10,y-22,211+j*10+5*sin(b*.4+j),y-32,'#fff7c7a1',2)
+  cat(c,291,158,.85,-1,0,0,false,false,false,2)
+  let x=135+3.8*A;lit(c,x,132,50,'#ffd78a66');fish(c,x,132+12*sin(A*.14),2,a*.12,'#ffbd67')
+  for(let k=0;k<4;k++)ring(c,x+29+7*sin(k+a*.13),114-k*13,2+k*.6,'#fffad7ba')
+ }else if(i===1){
+  disk(c,82,59,31,'#fae4c6');lit(c,82,59,88,'#ffc47855')
+  for(let j=0;j<24;j++){let x=j*16,y=58+52*rnd(j);rect(c,x,y,17,120,'#1f3445');rect(c,x+7,y+6,5,9,'#ffd89877')}
+  stroke(c,0,34,360,15,dark,2);tram(c,88,152,.76,1.6)
+  rect(c,0,149,360,91,grad(c,150,240,'#163244','#2b6573'))
+  for(let j=0;j<38;j++)rect(c,randX(j),160+74*rnd(73+j),17+12*sin(z+j),1.6,j%2?'#ffbc8388':'#7eb6c877')
+  function randX(j){return 350*rnd(j)}
+  for(let j=0;j<98;j++){
+   let y=240*fract(rnd(j+21)+z*.1);stroke(c,randX(j),y,randX(j)-3,y+11,'#b7dfef55',.9)
+  }
+  let u=201+2.55*B
+  lit(c,u,111,108,'#ffc68888')
+  stroke(c,u+34,81,u+34,145,gold,3);ring(c,u+27,145,7,gold,3,0,PI)
+  path(c,[[u-80,95],[u-62,1,u+60,1,u+80,95],[u+59,78,u+40,95],[u,75,u-38,95],[u-56,78,u-80,95]],'#f65442')
+  path(c,[[u-38,95],[u-22,1,u+20,1,u+40,95],[u,75,u-38,95]],'#ff8a59')
+  disk(c,u,24,4,gold);star(c,u,58,9,pale)
+  let x=191+3.12*A
+  oval(c,x,168,49,6,'#101625aa');cat(c,x,166,1.05,1,joined?0:1,a*.19,false,true,false,a*.05)
+  for(let x of [30,330]){stroke(c,x,54,x,174,dark,6);lit(c,x,55,50,'#ffce7688');disk(c,x,55,9,pale)}
+ }else if(i===2){
+  let x=171+B*2.65,y=64-B*1.52
+  lit(c,x,y,96,'#ffd77d88');disk(c,x,y,27,grad(c,y-29,y+30,'#fffbcc','#ffbe6c'))
+  for(let j=0;j<8;j++)disk(c,x+15*cos(j*7),y+17*sin(j*6.7),rnd(j)*6,'#de846235')
+  for(let j=0;j<3;j++)ring(c,x,y,33+5*j,'#ffdf9955',1,.4+j,2.8+j)
+  for(let j=0;j<18;j++){let l=j*23;path(c,[[l-35,201],[l,119+rnd(j)*60],[l+49,201]],'#114064')}
+  rect(c,0,182,360,58,'#0e2d49')
+  for(let j=0;j<84;j++)rect(c,340*rnd(j),182+58*rnd(12+j),22+11*sin(j+z),1,'#83ebd499')
+  let u=209-A*2.47,v=147+19*sin(A/10)
+  whale(c,u,v,.99,a*.12)
+  for(let j=1;j<12;j++)ring(c,u-38+sin(a*.21+j*8)*j,v-32-j*2.4,1.7+rnd(j)*2,'#a1fcff')
+  if(joined)for(let j=0;j<11;j++)star(c,x+cos(j*2.86)*57,y+sin(j*2.86)*44,1+3*rnd(j),pale)
+ }else{
+  for(let j=0;j<11;j++)oval(c,j*36,0,34,150-6*min(j,10-j)*5,j%2?'#832840':'#621d37')
+  rect(c,48,29,264,122,'#ffda95');rect(c,54,35,252,110,grad(c,35,149,'#f4a566','#225865'))
+  lit(c,184,66,118,'#ffdf94bf')
+  for(let k=0;k<3;k++)cat(c,130+k*54,90,.6,k===2?-1:1,0,0,false,[false,true,'gray'][k],false,k)
+  for(let j=0;j<4;j++)for(let k=0;k<8;k++){
+   let x=k*53-12+j%2*26,y=156+j*26
+   oval(c,x,y,25,35,'#bb634e');oval(c,x,y+2,24,35,['#953e3c','#6c2e38','#431c2c','#281528'][j])
+  }
+  let x=136+1.92*A,u=229+2.27*B
+  lit(c,181,137,93,'#f9b77299')
+  fish(c,x,141+sin(A*.2)*9,2,a*.11,'#ffd47c')
+  c.save();c.translate(u,132+sin(B*.16)*11);c.scale(-1,1);fish(c,0,0,2.9,b*.1,'#87e1db');c.restore()
+  loaf(c,u-47,155,.63)
+  if(joined){star(c,180,122,9,pale);for(let j=0;j<4;j++)ring(c,178+8*sin(j),112-j*7,1+j*.6,pale)}
+ }
+ if(joined)for(let j=0;j<40;j++)disk(c,360*rnd(32+j),240*rnd(51+j),rnd(j)*1.6,'#fff4acaa')
+ for(let j=0;j<240;j+=3)rect(c,0,j,360,.6,'#120e241a')
+ for(let x of [0,345]){rect(c,x,0,15,240,'#0c1720');for(let j=0;j<14;j++)rect(c,x+4,5+j*17,7,9,'#dab383')}
+ c.restore()
+}
+function showFilm(dt){
+ let k=[W,H,D,roll.page,...cut()].join('/')
+ if(!clap&&cacheKey===k)return
+ cacheKey=k
+ let [v,p]=cut(),h=min(W/1.5,H-117),w=h*1.5,y=60+max(0,H-117-h)*.46
+ rect(g,0,0,W,H,grad(g,0,H,'#261e30','#071b2b'))
+ if(h<=0)return
+ g.save();g.translate((W-w)/2,y);g.scale(w/360,w/360)
+ aperture(g,roll.page,times(),p===2)
+ if(clap){clap=max(0,clap-2*dt);g.globalAlpha=clap*.32;rect(g,0,0,360,240,pale)}
+ g.restore()
+ let edge=min(H-39,y+h+24)
+ if(p===2){text(g,W/2,edge+7,'✦　合 映　/　0'+(roll.page+1),14,gold);return}
+ reel().pair.forEach((name,i)=>{
+  let col=i?aqua:gold,X=f=>70+(W-123)*f/60,goal=X(reel().marks[i]),pos=X(times()[i]),Y=edge+i*24,ok=p===i||nearMark()===i
+  text(g,33,Y,name,13,col)
+  stroke(g,X(0),Y,X(60),Y,'#607180',2)
+  path(g,[[goal,Y-7],[goal+7,Y],[goal,Y+7],[goal-7,Y]],ok?col:'#263841')
+  g.lineWidth=1.5;g.strokeStyle=col;g.stroke()
+  if(ok){lit(g,pos,Y,20,col+'66');ring(g,pos,Y,10,col)}
+  disk(g,pos,Y,4.5,col);text(g,W-26,Y,p===i?'定':ok?'亮':String(v).padStart(2,'0'),12,col)
+ })
+}
+function filmStrip(){
+ let c=document.createElement('canvas');c.width=1350;c.height=2160
+ let a=c.getContext('2d');a.scale(3,3);rect(a,0,0,450,720,'#fff0d2')
+ rect(a,9,9,432,702,'#091e2b')
+ text(a,28,39,'潮 汐 放 映 室',22,pale,'left');text(a,422,40,'拾潮镇    /    04',13,gold,'right')
+ for(let i=0;i<4;i++){
+  let y=68+i*143
+  a.save();a.translate(26,y);a.scale(.56,.56);aperture(a,i,reels[i].marks,true);a.restore()
+  text(a,252,y+28,'0'+(i+1)+'   ───   '+reels[i].marks.join('   ×   '),11,aqua,'left')
+  text(a,252,y+63,reels[i].title,20,pale,'left')
+  text(a,252,y+99,['这里给妈妈留着。','雨还在下，伞到了。','鲸吹起一轮满月。','她们吃到了同一个面包。'][i],13,gold,'left')
+ }
+ rect(a,26,650,398,42,'#ffdea2')
+ text(a,225,671,'最后一排     /     留给'+seats[roll.seat],16,deep)
+ return c
+}
+
+// Optional silent screening. It samples the unlocked artwork without touching the cuts.
+let movie=null
+const runningTime=24
+function premiere(){
+ if(roll.seat<0)return
+ done();hand=null;ctrl.hidden=true;movie={elapsed:0,playing:true};moviePanel()
+}
+function moviePanel(){
+ head('海底晚场　/　24 秒','错过的二十七格')
+ ui('一张票，两个人的昨天。','连映不会改变片盒里的进度。',[
+  [movie.playing?'暂停':movie.elapsed>=runningTime?'重放':'继续',()=>{
+   if(movie.elapsed>=runningTime)movie.elapsed=0
+   movie.playing=!movie.playing;moviePanel()
+  }],
+  ['上一幕',()=>{movie.elapsed=max(0,(ceil((movie.elapsed-.25)/5)-1)*5)}],
+  ['下一幕',()=>{movie.elapsed=min(20,(floor(movie.elapsed/5)+1)*5)}],
+  ['散场',()=>{finishShow();curtain()}]
+ ])
+}
+function finishShow(){
+ if(!movie)return
+ movie=null;cacheKey='';filmUI()
+}
+function project(c,sec,seat){
+ let i=min(4,floor(sec/5)),u=sec-5*i
+ let smooth=x=>{x=clamp(x);return x*x*(3-2*x)}
+ c.save();rect(c,0,0,360,360,'#091825')
+ c.globalAlpha=.08+.92*min(smooth(u/.38),i===4?1:smooth((5-u)/.36))
+ if(i<4){
+  let {marks,title}=reels[i],start=i%2?60:0
+  let f=mix(start,marks[0],smooth((u-.2)/1.42)),h=mix(f,marks[1],smooth((u-1.86)/1.45))
+  text(c,180,20,'第 '+['一','二','三','四'][i]+' 卷    /    '+title,14,gold)
+  c.save();c.translate(0,42);aperture(c,i,[f,h],u>=3.31);c.restore()
+  text(c,180,314,[
+   '她为妈妈留了一个空位。',
+   '白猫替她们在站台上撑开伞。',
+   '鲸把月亮吹圆，照亮了回家的路。',
+   '迟到的二十七格，刚好够掰开面包。'
+  ][i],15,pale)
+  for(let j=0;j<4;j++)disk(c,156+j*16,345,j===i?3:2,j===i?gold:'#456073')
+ }else{
+  stars(c,360,268,88,sec*.8);lit(c,180,180,139,'#c78a4677')
+  text(c,180,53,'散   场   以   后',16,gold)
+  let x=222-42*smooth(u/1.6)
+  for(let j=0;j<5;j++){
+   let l=j*78-9
+   oval(c,l+33,231,37,36,'#ae6649');oval(c,l+33,234,36,36,'#742c35')
+   rect(c,l,232,68,38,'#702632')
+  }
+  if(seat===1){
+   fish(c,145,158+sin(u*2)*4,1.45,u,'#ffca70')
+   c.save();c.translate(x+26,154);c.scale(-1,1);fish(c,0,0,2.2,u,'#80d6c5');c.restore()
+   loaf(c,174,182,.58)
+  }else cat(c,x,193,1.65,-1,u<1.6?1:0,u*5,false,seat===2?'gray':false,u>2.6,u)
+  text(c,180,236,'最后一排     /     '+seats[seat],14,pale)
+  text(c,180,312,['「再放一遍。我刚才只顾着看她笑。」','「明天早班，银幕翻过来好吗？」','灰猫第一次坐在了银幕的这一边。'][seat],15,pale)
+ }
+ c.restore()
+}
+function screenMovie(dt){
+ if(movie.playing){
+  movie.elapsed=min(runningTime,movie.elapsed+dt)
+  if(movie.elapsed>=runningTime){movie.playing=false;moviePanel()}
+ }
+ let k=['film',W,H,D,movie.elapsed].join('/')
+ if(cacheKey===k)return
+ cacheKey=k
+ rect(g,0,0,W,H,'#091825')
+ let w=min(W,max(1,H-59))
+ g.save();g.translate((W-w)/2,56+(H-56-w)*.5);g.scale(w/360,w/360);project(g,movie.elapsed,roll.seat);g.restore()
+ rect(g,0,H-3,W*movie.elapsed/runningTime,3,gold)
+}
+
 function boot(){
  $('sound').onclick=()=>{audible=!audible;$('sound').textContent=audible?'声开':'声关';if(audible)playPing();else sound?.pause()}
- $('book').onclick=journal;$('close').onclick=done;$('sub').setAttribute('aria-live','polite')
- update(true);save()
- if(!s.seen){s.seen=true;save();intro()}
+ $('book').onclick=()=>{finishShow();roll.active?filmList():journal()};$('close').onclick=done;$('sub').setAttribute('aria-live','polite')
+ let door=library.diveMode()
+ if(door==='cinema'||door!=='sea'&&roll.active)enterCinema(roll.page,true)
+ else leaveCinema()
  anim=requestAnimationFrame(frame)
 }
 // A vertical section through the harbour. Distant silhouettes move more slowly.
@@ -612,6 +940,8 @@ function sub(z){
  g.restore()
 }
 function draw(dt){
+ if(movie)return screenMovie(dt)
+ if(roll.active)return showFilm(dt)
  advance(dt);let z=quiet?.matches?1.3:t
  sea(z)
  g.save();g.translate(ox,oy);g.scale(zoom,zoom)
@@ -639,6 +969,10 @@ function draw(dt){
   let f=(t-scan.at)/1.7
   for(let u of [0,.12])if(f>u)ring(g,scan.x,scan.y,(f-u)*356,'rgba(132,255,225,'+(1-f)+')',2)
  }
+ if(way?.id>=0){
+  let [x,y]=s.pos,[a,b]=way.p,l=hypot(a-x,b-y)
+  for(let j=44;j<l;j+=18)disk(g,x+(a-x)*j/l,y+(b-y)*j/l,2.3,'#ffdb91cc')
+ }
  if(way&&way.id<0)ring(g,...way.p,9,aqua,1.5)
  for(let [x,y,at,n] of trace)ring(g,x+n*12,y-46*(t-at),1+n*2,'rgba(181,249,240,'+max(0,.64-(t-at)*.47)+')',1)
  sub(z);g.restore()
@@ -658,6 +992,7 @@ function draw(dt){
  }
  let depth=round((s.pos[1]-65)/4)
  label(g,46,H-17,depth+' 米',aqua,12)
+ if(way?.id>=0)label(g,W/2,H-17,'还剩 '+ceil(hypot(way.p[0]-s.pos[0],way.p[1]-s.pos[1])/4)+' 米',gold,12)
  let w=82,l=W-w-10,b=H-23
  rect(g,l,b,w,11,'#041621cc')
  for(let i=0;i<6;i++)disk(g,l+8+i*13,b+5.5,3.2,isLit(i)?gold:'#607e8c')
