@@ -1,6 +1,6 @@
 {
   "name": "shichao-town",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "private": true,
   "scripts": {
     "test": "node verify.cjs index.html",

@@ -13,7 +13,7 @@ function expandMedia(html){
  })
 }
 const data=JSON.parse(src.split('id="library" type="application/json">')[1].split('</script>')[0])
-assert(data.docs.length===15&&data.thumbs.length===9)
+assert(data.docs.length===16&&data.thumbs.length===9)
 if(fs.existsSync('media')&&fs.statSync('media').isFile())assert(src.includes(read('media')))
 if(fs.existsSync('source/book.html'))data.docs.forEach((d,i)=>assert(d===read('source/'+(i+1)+'.html'),'Stale chapter '+(i+1)))
 const store={twinbay:JSON.stringify({level:0,routes:['','','','','',''],lit:[],bottles:[],seen:false,best:[0,0,0,0,0,0]})},noop=()=>{},db={getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v}
@@ -33,7 +33,7 @@ function screen(n,w=390,h=485){
  for(let [_,id] of html.matchAll(/\bid=["']?([a-zA-Z0-9_-]+)/g))nodes[id]=new E(id)
  if(!n){nodes.library={textContent:JSON.stringify(data)};for(let i=0;i<18;i++)nodes['asset'+i+'-0']={textContent:'dummy'}}
  if(nodes.veil)nodes.veil.hidden=true
- const ctx={window:null,document:{getElementById:id=>nodes[id],createElement:tag=>(n===1||n===5||n===7||n===15)&&tag==='canvas'?Object.assign(createCanvas(w,h),{style:{}}):new E(tag),addEventListener:noop},Image:class{set src(a){this.complete=true;this.onload?.()}},devicePixelRatio:1,parent:{shelf},localStorage:db,addEventListener:noop,requestAnimationFrame:noop,cancelAnimationFrame:noop,setTimeout:noop,Blob,URL:{createObjectURL:b=>{ctx.saved=b;return 'local'}},console}
+ const ctx={window:null,document:{getElementById:id=>nodes[id],createElement:tag=>(n===1||n===5||n===7||n===15||n===16)&&tag==='canvas'?Object.assign(createCanvas(w,h),{style:{}}):new E(tag),addEventListener:noop},Image:class{set src(a){this.complete=true;this.onload?.()}},devicePixelRatio:1,parent:{shelf},localStorage:db,addEventListener:noop,requestAnimationFrame:noop,cancelAnimationFrame:noop,setTimeout:noop,Blob,URL:{createObjectURL:b=>{ctx.saved=b;return 'local'}},console}
  const atlas=n===5?studioAtlas:n===7?birdAtlas:null
  if(atlas)ctx.Image=class{
   constructor(){
@@ -51,8 +51,8 @@ function screen(n,w=390,h=485){
 }
 ;(async()=>{
  let box=screen(0);shelf=box.ctx.shelf
- for(let i=0;i<15;i++){box.ctx.openChapter(i);assert(box.nodes.page.children.at(-1).srcdoc.includes('<script>'));box.ctx.guide();box.ctx.home()}
- console.log('All 15 opened')
+ for(let i=0;i<16;i++){box.ctx.openChapter(i);assert(box.nodes.page.children.at(-1).srcdoc.includes('<script>'));box.ctx.guide();box.ctx.home()}
+ console.log('All 16 opened')
  let a=screen(10),run=a.js
  run('done();frame(32)')
  let xy=i=>run('center('+i+')')
@@ -343,7 +343,7 @@ function screen(n,w=390,h=485){
  for(let j=0;j<12&&!rx('ready()');j++)rx('hint();hint()')
  assert(rx('ready()'));assert.equal(shelf.memory().radioLetters.length,3)
  rx('frame(220);record()');q.nodes.opts.children[0].click()
- assert.equal(shelf.memory().radioScore.length,8);assert.equal(box.ctx.connections().length,15)
+ assert.equal(shelf.memory().radioScore.length,8);assert.equal(box.ctx.connections().length,16)
  box.ctx.exchange();box.nodes.insert.children.find(b=>b.textContent.includes('潮间电台')).click()
  box.nodes.buttons.children[0].click();assert.equal(box.js('active'),7)
  let rain15=screen(8);rain15.ctx.journal()
@@ -384,28 +384,28 @@ function screen(n,w=390,h=485){
  let a=JSON.parse(keep.chapters.tidalradio);a.patterns[0][1]=256;keep.chapters.tidalradio=JSON.stringify(a)
  box.ctx.transfer();let f=box.nodes.insert.children[0];f.files=[new Blob([JSON.stringify(keep)])];await f.onchange();assert(box.nodes.insert.children.at(-1).textContent.includes('未能辨认'))
  assert.equal(shelf.memory().radioLetters.length,3)
- console.log('Radio: three puzzles, 15 lines, letters, simulated audio scheduling, WAV, navigation, legacy save + bad mask OK')
+ console.log('Radio: three puzzles, 16 lines, letters, simulated audio scheduling, WAV, navigation, legacy save + bad mask OK')
 }
 
 {
  const bak=JSON.parse(read('backup14.json'));await restore(bak)
  assert.equal(box.ctx.memory().prints.length,2);assert.equal(box.ctx.memory().ferries.length,1);assert.equal(box.ctx.memory().radioLetters.length,3)
  assert.equal(box.js('vault.resume'),12)
- let current07=store['shichao.complete.11'];delete store['shichao.complete.11'];delete store['shichao.complete.10'];delete store['shichao.complete.09'];delete store['shichao.complete.08'];delete store['shichao.complete.07'];store['shichao.complete.06']=read('local14.json')
+ let current07=store['shichao.complete.12'];delete store['shichao.complete.12'];delete store['shichao.complete.11'];delete store['shichao.complete.10'];delete store['shichao.complete.09'];delete store['shichao.complete.08'];delete store['shichao.complete.07'];store['shichao.complete.06']=read('local14.json')
  let boot=screen(0);assert.equal(boot.ctx.memory().prints.join(),'0,5');assert.equal(boot.js('vault.resume'),12)
- assert.equal(store['shichao.complete.06'],read('local14.json'));store['shichao.complete.11']=current07
+ assert.equal(store['shichao.complete.06'],read('local14.json'));store['shichao.complete.12']=current07
  const routes=boot.ctx.connections()
  for(let r of routes){
  boot.ctx.wire(r,true);assert.equal(boot.nodes.text.textContent,r.done?r.found:r.how)
  let n=r.done?r.to:r.from
  boot.nodes.buttons.children[0].click();assert.equal(boot.js('active'),n);boot.ctx.home()
  }
- console.log('v1.4 original exporter, old local key, 15 source routes, no loss of broadcast progress OK')
+ console.log('v1.4 original exporter, old local key, 16 source routes, no loss of broadcast progress OK')
 }
 {
  shelf.setItem('dawn',JSON.stringify({read:[0,1,2],key:true}))
  let snapshot=read('local15.json')
- store['shichao.complete.07']=snapshot;delete store['shichao.complete.11']
+ store['shichao.complete.07']=snapshot;delete store['shichao.complete.12'];delete store['shichao.complete.11']
  let migrated=screen(0);assert(JSON.parse(migrated.ctx.shelf.getItem('dawn')).key)
  assert.equal(store['shichao.complete.07'],snapshot);delete store['shichao.complete.07']
  assert.equal(migrated.ctx.memory().radioLetters.length,3)
@@ -463,7 +463,7 @@ function screen(n,w=390,h=485){
  studioAtlas=await require('@napi-rs/canvas').loadImage(Buffer.from(shelf.art(6).split(',')[1],'base64'))
  shelf.setItem('negatives',JSON.stringify({photos:[0]}))
  let old=screen(5);old.ctx.frame(40);assert(old.js("s.hour.join()==='6,12,3'&&!$('sub').hidden"))
- delete store['shichao.complete.11'];delete store['shichao.complete.10'];delete store['shichao.complete.09'];store['shichao.complete.08']=read('local16.json')
+ delete store['shichao.complete.12'];delete store['shichao.complete.11'];delete store['shichao.complete.10'];delete store['shichao.complete.09'];store['shichao.complete.08']=read('local16.json')
  let migrated=screen(0);assert.equal(migrated.js('vault.resume'),4);assert.equal(migrated.ctx.memory().ships.length,6)
  assert.equal(store['shichao.complete.08'],read('local16.json'))
  await restore(JSON.parse(read('backup16.json')))
@@ -545,14 +545,14 @@ function screen(n,w=390,h=485){
  console.log('v1.6 import and storage, real atlas, focus, development, both seats, 2048 glass states, cancel, hints, replay, 4 PNGs, whale and import rejection OK')
 }
 {
- delete store['shichao.complete.11'];delete store['shichao.complete.10'];store['shichao.complete.09']=read('local17.json')
+ delete store['shichao.complete.12'];delete store['shichao.complete.11'];delete store['shichao.complete.10'];store['shichao.complete.09']=read('local17.json')
  let m=screen(0)
  assert.equal(m.ctx.memory().postcards.length,4)
  assert.equal(store['shichao.complete.09'],read('local17.json'))
  await restore(JSON.parse(read('backup17.json')))
  assert.equal(shelf.memory().postcards.length,4)
- assert.equal(box.ctx.connections().length,15)
- box.ctx.home();assert(box.nodes.wires.textContent.endsWith('/15'))
+ assert.equal(box.ctx.connections().length,16)
+ box.ctx.home();assert(box.nodes.wires.textContent.endsWith('/16'))
  // Every exposure retains its own focus, including the paired print.
  let studio=screen(5)
  studio.ctx.choose(0);studio.ctx.frame(40)
@@ -626,7 +626,7 @@ function screen(n,w=390,h=485){
  console.log('v1.7 import, .09 migration, focus, 6 drops, wrong port, manual travel, pause, auto, sound trigger, 3 scans, 3 endings, poster, 7th night and 6 bad saves OK')
 }
 {
- delete store['shichao.complete.11'];store['shichao.complete.10']=read('local18.json')
+ delete store['shichao.complete.12'];delete store['shichao.complete.11'];store['shichao.complete.10']=read('local18.json')
  let migrated=screen(0)
  assert.equal(migrated.js('state(14).bag'),0);assert.equal(migrated.js('vault.resume'),14)
  assert.equal(store['shichao.complete.10'],read('local18.json'))
@@ -725,5 +725,115 @@ function screen(n,w=390,h=485){
  }
  assert.equal(v.js('roll.shots.length'),4)
  console.log('Six/nine ending gates, zero letter, chart and mail routes, seventh night return, 488 frame checks OK')
+}
+{
+ delete store['shichao.complete.12'];store['shichao.complete.11']=read('local19.json')
+ let m=screen(0)
+ assert.equal(m.js('state(14).cinema.cuts[0].join()'),'35,0')
+ assert.equal(store['shichao.complete.11'],read('local19.json'))
+ await restore(JSON.parse(read('backup19.json')))
+ box.nodes.read.click();let cinema=screen(15)
+ assert(cinema.js('roll.active&&cut()[0]===35&&cut()[1]===0'));box.ctx.home()
+ let link=box.ctx.connections().find(r=>r.from===15)
+ box.ctx.wire(link,true);box.nodes.buttons.children.at(-1).click()
+ assert(box.nodes.pin.textContent.includes('追踪中'))
+ box.nodes.pin.click();box.nodes.buttons.children[0].click()
+ assert.equal(box.js('active'),15);box.ctx.guide();assert(box.nodes.insert.children.some(x=>x.textContent.includes('屋脊邮差')));box.ctx.closePop()
+ let p=screen(16),ms=0,R=shelf.roof
+ const tick=(n=1)=>{while(n--)p.ctx.frame(ms+=72)}
+ const xy=i=>p.js('((x,y,b)=>point('+i+').map((v,j)=>v*b+(j?y:x)))(...view)')
+ const tap=i=>p.tap(...xy(i)),act=i=>p.nodes.acts.children[i].click()
+ p.nodes.opts.children[0].click();tick(2)
+ fs.writeFileSync('roofs.png',p.stage.toBuffer('image/png'))
+ let pings=0
+ p.ctx.Audio=class{constructor(url){assert(url.startsWith('data:audio/mpeg;base64,'))}play(){pings++;return Promise.resolve()}pause(){}}
+ p.nodes.sound.click()
+ p.nodes.where.click();assert.equal(p.nodes.title.textContent,'黑猫在邮局')
+ p.nodes.extra.children.find(n=>n.textContent.includes('本领')).click();assert(p.js('r.used'));act(1)
+ p.nodes.atlas.click();p.nodes.where.click();assert.equal(p.nodes.extra.children.length,16);p.ctx.done();p.nodes.atlas.click()
+ tap(15);assert.equal(p.js('trail().length'),0)
+ p.tap(...xy(1),xy(3));assert.equal(p.js('trail().length'),0)
+ tap(9);assert(p.js('r.used'));act(1);assert(!p.js('r.used'))
+ act(0);assert.equal(p.js('r.tide'),1);act(1)
+ act(2);assert.equal(p.js('hint'),1);act(2);tick(6);assert.equal(p.js('r.first'),1)
+ assert(pings>=3)
+ p.ctx.holdStory(true);tap(5);assert.equal(p.js('trail().length'),1);p.ctx.holdStory(false)
+ p.ctx.beforeLeave();box.ctx.home();assert(box.nodes.read.textContent.includes('屋脊邮差'))
+ box.nodes.read.click();p=screen(16,320,345);tick(1);assert.equal(p.js('r.at'),1)
+ p.nodes.atlas.click();tick(1);tap(15);assert(p.nodes.title.textContent.includes('放映室'));p.nodes.opts.children[0].click()
+ assert.equal(box.js('active'),14);assert.equal(shelf.diveMode(),'cinema')
+ box.ctx.home();box.nodes.roof.click();p=screen(16,450,300);tick();assert.equal(p.js('r.at'),1)
+ p.nodes.atlas.click();tick();tap(14);p.nodes.opts.children[0].click()
+ assert.equal(shelf.diveMode(),'sea')
+ box.ctx.home();box.nodes.roof.click();p=screen(16,390,495);tick()
+ let lengths=[],states=0,transitions=0
+ for(let i=0;i<5;i++){
+  // Enumerate the whole finite state graph, independently check distance to either ending.
+  const q=[[R.begin(i),[]]],seen=new Set(),dist=[Infinity,Infinity]
+  for(let k=0;k<q.length;k++){
+   let [u,t]=q[k],key=JSON.stringify(u)
+   if(seen.has(key))continue
+   states++;seen.add(key);assert.deepEqual(R.replay(i,t),u)
+   if(u.delivered){dist[u.first-1]=Math.min(dist[u.first-1],t.length);continue}
+   for(let n=16;n>=0;n--){
+    let v=R.move(i,u,n)
+    if(!v)continue
+    transitions++;assert.equal(v.tide,1-u.tide);assert(v.used||!u.used)
+    q.push([v,t.concat(n)])
+   }
+  }
+  for(let f=1;f<=2;f++){
+   const path=R.solve(i,R.begin(i),f);assert.equal(dist[f-1],path.length)
+   lengths.push(path.length)
+   p.ctx.choose(i);p.ctx.restart();tick()
+   if(f===2){act(2);assert.equal(p.js('hint'),path[0])}
+   for(const n of path){if(n===16)act(0);else tap(n);tick(9)}
+   assert(p.js('r.delivered'));assert.equal(p.js('r.first'),f)
+   assert(!p.nodes.veil.hidden);assert(p.nodes.prose.textContent.length>30)
+   assert.equal(p.js('s.best['+(2*i+f-1)+'].length'),path.length)
+   p.ctx.done()
+  }
+ }
+ assert.equal(shelf.memory().roofs,5);assert.equal(shelf.memory().versions,10)
+ assert.equal(p.js('echo(1)'),"")
+ let example=JSON.parse(shelf.getItem('nightdive'));example.cinema={active:true,page:3,seat:2,cuts:[[46,2],[12,2],[52,2],[22,2]],shots:[0,1,2,3]}
+ shelf.setItem('nightdive',JSON.stringify(example));let changed=screen(16)
+ assert(changed.js('echo(1)').includes('灰猫'))
+ shelf.setItem('nightdive',JSON.parse(read('backup19.json')).chapters.nightdive)
+ let before=p.js('JSON.stringify(s)')
+ for(let i=0;i<10;i++){
+  p.ctx.showRoute(i);p.nodes.opts.children[0].click()
+  tick(4);act(0);tick(16);assert(p.js('demo.pause&&demo.at===0'))
+  act(2);assert(p.js('demo.at===1'));act(1);assert(p.js('demo.at===0'))
+  p.js('while(demo.at<demo.path.length)stepShow(1,true)')
+  tick(10);assert(p.js('r.delivered'));act(0);tick(14);assert.equal(p.js('demo.at'),1)
+  act(3);assert.equal(p.js('JSON.stringify(s)'),before);assert(p.js('!demo&&r.delivered'))
+ }
+ let png=p.ctx.poster(9);fs.writeFileSync('atlas.png',png.toBuffer('image/png'));assert.equal(png.width,1440)
+ p.ctx.printMap(8);assert(p.nodes.extra.children[0].src.startsWith('data:image/png'));p.ctx.done()
+ p.nodes.atlas.click();tick(2)
+ for(let i=0;i<16;i++){tap(i);assert(p.nodes.title.textContent===p.js('stories['+i+']'));p.ctx.done()}
+ p.ctx.beforeLeave();box.ctx.home();assert(box.nodes.pin.textContent.includes('可收信'))
+ box.ctx.backup();let saved=JSON.parse(await box.ctx.saved.text())
+ await restore(saved);assert.equal(shelf.memory().versions,10);assert.equal(saved.pin,'15-8');assert.equal(box.js('vault.resume'),15)
+ box.nodes.pin.click();box.nodes.buttons.children[0].click();assert.equal(box.js('active'),8)
+ let last=screen(9);last.ctx.journal();last.nodes.extra.children.find(x=>x.textContent.includes('第十七间屋')).click()
+ assert(last.nodes.prose.textContent.includes('第四双'))
+ last.nodes.opts.children[0].click();assert.equal(box.js('active'),15);box.ctx.home()
+ box.nodes.pin.click();box.nodes.buttons.children.at(-1).click();assert(box.nodes.pin.hidden)
+ await restore(saved)
+ let malformed=[
+  o=>o.trails[0].push(5),o=>o.trails[2]=[0],o=>o.trails[4]=[99],o=>o.page=-1,
+  o=>o.best[0]=[1],o=>o.best[0]=o.best[1],o=>o.best.pop(),o=>o.seen=3,
+  o=>o.trails[0]=Array(129).fill(16),o=>o.trails[0]=[9,5,9],
+  (o,b)=>b.pin='22-8'
+ ]
+ for(let change of malformed){
+  let bad=structuredClone(saved),o=JSON.parse(bad.chapters.roofpost);change(o,bad);bad.chapters.roofpost=JSON.stringify(o)
+  box.ctx.transfer();let f=box.nodes.insert.children[0];f.files=[new Blob([JSON.stringify(bad)])];await f.onchange()
+  assert(box.nodes.insert.children.at(-1)?.textContent.includes('未能辨认'),String(change));assert.equal(shelf.memory().versions,10)
+ }
+ await restore(JSON.parse(read('backup19.json')));assert.equal(shelf.memory().versions,10)
+ console.log('v1.9 pinned-film migration, track/unpin, atlas, 3 powers, wait/undo, hint, cancel, save/load, 10 deliveries + replays, poster, hidden house, invalid imports OK',states,transitions,lengths)
 }
 })().catch(e=>{console.error(e);process.exit(1)})
