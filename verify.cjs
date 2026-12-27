@@ -836,4 +836,35 @@ function screen(n,w=390,h=485){
  await restore(JSON.parse(read('backup19.json')));assert.equal(shelf.memory().versions,10)
  console.log('v1.9 pinned-film migration, track/unpin, atlas, 3 powers, wait/undo, hint, cancel, save/load, 10 deliveries + replays, poster, hidden house, invalid imports OK',states,transitions,lengths)
 }
+{
+ await restore(JSON.parse(read('backup110.json')))
+ box.nodes.nightcar.click()
+ let p=screen(16),ms=0,tick=()=>{for(let i=0;i<8;i++)p.ctx.frame(ms+=70)}
+ p.ctx.done();tick();assert(p.js('train.active&&r.first===1'))
+ fs.writeFileSync('train.png',p.stage.toBuffer('image/png'))
+ p.ctx.ride(16);p.ctx.backTrack();assert.equal(p.js('route().length'),0)
+ let lengths=[]
+ for(let j=0;j<3;j++){
+  p.ctx.board(j);tick()
+  const path=p.js('R.dispatch(train.line,rider)');lengths.push(path.length)
+  for(let n of path){
+   p.ctx.signal();assert.equal(p.js('advice'),n)
+   if(n===16)p.nodes.acts.children[0].click()
+   else p.tap(...p.js('((x,y,b)=>point('+n+').map((v,i)=>v*b+(i?y:x)))(...view)'))
+   tick()
+  }
+  assert(p.js('rider.delivered'));assert(!p.nodes.veil.hidden);p.ctx.done()
+ }
+ box.ctx.home();box.ctx.backup();let o=JSON.parse(await box.ctx.saved.text())
+ await restore(o);box.nodes.read.click();p=screen(16,320,346);tick()
+ assert(p.js('train.active&&rider.delivered&&r.first===1'))
+ p.nodes.book.click();assert(p.js('!train.active&&r.first===1'))
+ let q=screen(3);q.ctx.journal();assert(q.nodes.extra.children.some(x=>x.textContent.includes('第四张月票')))
+ for(let change of [d=>d.line=3,d=>d.best[0]=[3],d=>d.paths[1].push(16),d=>d.active=1]){
+  let bad=structuredClone(o),v=JSON.parse(bad.chapters.roofpost);change(v.train);bad.chapters.roofpost=JSON.stringify(v)
+  box.ctx.transfer();let f=box.nodes.insert.children[0];f.files=[new Blob([JSON.stringify(bad)])];await f.onchange()
+  assert(box.nodes.insert.children.at(-1)?.textContent.includes('未能辨认'))
+ }
+ console.log('Night tram, 1.10 import, dual progress, hints, third night, bad saves OK',lengths)
+}
 })().catch(e=>{console.error(e);process.exit(1)})

@@ -538,6 +538,7 @@ function journal(){
  for(let [a,b,cb] of [['随身口袋','车票和一路收来的小东西',bag],['小鱼志',S.fish.length+' / 9　跳起来收集',aquarium],['沿途见闻','找遗漏的故事',discover],['终点以外','重读结局与线索',endBook],['行车设置',ok?'本机自动记录':'当前仅临时记录',config]]){
  let d=button(more,a,cb,'listbtn');el('small',d,null,b)}
  let moon=parent.shelf.memory()
+ if(parent.shelf.site(15).train?.best?.every(Boolean))button(more,'夜线 · 第四张月票',()=>pop('末班车　/　终点以后','第四张月票','三只猫各交了一张票，检票员却剪了四回。\n\n他把最后一张别在车尾。风从小小的剪口钻进来，吹起了整车乘客的衣角。\n\n「这一张是给总在车后面跑的风的。明天起，它也能坐着回家了。」'),'listbtn')
  if(moon.moonSecret)button(more,'第十三个孔 · 检票员的证词',()=>pop('环线　/　夜车','刚才谁下车了？','「有个小家伙没带票。我叫它先坐一站。」\n\n检票员脱下帽子。灯一照，帽檐上亮起十二个小孔。\n\n「后来每一站，它都来问一遍，能不能再坐一站。」\n\n「那它坐到了哪儿？」\n\n「我退休那天，它送我回了家。」',[['回手记',journal],['收好',shut]]),'listbtn')
  button(more,'去月光验票员 · 寻找票孔',()=>parent.shelf.go(11),'listbtn')
  if(S.notice)button(more,'重读离站便笺',()=>pop('站钟','你不在的时候',S.notice),'listbtn')
